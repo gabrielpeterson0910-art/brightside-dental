@@ -50,8 +50,9 @@ void main(){
   c.rgb = mix(c.rgb, c.rgb * vec3(1., .86, .7), u_set * .6);
   c.a *= 1. - u_set * .5;
   // a few gold glints drifting in the light
-  vec2 g = floor((fc + vec2(0., -t * 6.)) / 18.); float s = h(g);
-  float tw = step(.992, s) * pow(.5 + .5 * sin(t * (1.2 + s * 2.) + s * 50.), 10.) * smoothstep(.9, .15, f);
+  vec2 q = (fc + vec2(0., -t * 6.)) / 18.; vec2 g = floor(q); float s = h(g);
+  float dot_ = smoothstep(.22, .0, length(fract(q) - .5));       // round glint, not a square cell
+  float tw = step(.992, s) * dot_ * pow(.5 + .5 * sin(t * (1.2 + s * 2.) + s * 50.), 10.) * smoothstep(.9, .15, f);
   c.rgb = mix(c.rgb, vec3(1., .82, .45), tw); c.a += tw * .5;
   c.a = clamp(c.a, 0., 1.);
   gl_FragColor = vec4(c.rgb * c.a, c.a);
