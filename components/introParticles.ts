@@ -5,8 +5,24 @@
  * Raw WebGL points with additive blending; physics on the CPU (Float32Arrays).
  */
 
-type Opts = { onReady?: () => void };
-export type Engine = { start: () => void; burst: () => void; destroy: () => void };
+type RGB = [number, number, number];
+/** Draw a glyph in pure red / green / blue on the 2D context; returns the "sun" point bursts start from. */
+export type Draw = (x: CanvasRenderingContext2D, W: number, H: number, mobile: boolean) => { sunX: number; sunY: number };
+type Opts = {
+  onReady?: () => void;
+  draw?: Draw;                       // default: the Brightside lockup
+  count?: [number, number];          // [mobile, desktop]
+  blend?: "add" | "normal";          // additive for night, normal for light backgrounds
+  colors?: [RGB, RGB, RGB];          // colour per channel (red, green, blue)
+  ambient?: [RGB, RGB];
+  bloom?: number;                    // bloom pass alpha
+  alpha?: number;                    // overall brightness
+  gatherAt?: number;                 // seconds before particles start to gather
+  horizon?: number;                  // where the mist sits (fraction of height)
+  ambientShare?: number;             // fraction of particles left drifting
+  rise?: number;                     // px/s the mist drifts upward (0 for long-lived scenes)
+};
+export type Engine = { start: () => void; burst: () => void; destroy: () => void; setSpread: (v: number) => void; pause: (p: boolean) => void };
 
 const VS = `
 attribute vec2 a_pos; attribute float a_size; attribute vec4 a_col;
@@ -47,10 +63,7 @@ function compile(gl: WebGLRenderingContext, type: number, src: string) {
 }
 
 /** Draw the lockup offscreen and sample points, tagged by colour channel. */
-function sampleLockup(W: number, H: number, family: string, mobile: boolean) {
-  const c = document.createElement("canvas");
-  c.width = W; c.height = H;
-  const x = c.getContext("2d", { willReadFrequently: true })!;
+const lockup = (family: string): Draw => (x, W, H, mobile) => {
   const text = "Brightside";
   // fit: mark (square of size S) + gap + text, within 84% of width
   let fs = Math.min(H * 0.13, 128);
@@ -83,6 +96,14 @@ function sampleLockup(W: number, H: number, family: string, mobile: boolean) {
   x.fillStyle = "rgb(0,0,255)"; x.textBaseline = "middle";
   x.fillText(text, left + S + gap, cy + fs * 0.04);
 
+  return { sunX: scx, sunY: hz };
+};
+
+function sample(W: number, H: number, draw: Draw, mobile: boolean) {
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const x = c.getContext("2d", { willReadFrequently: true })!;
+  const { sunX, sunY } = draw(x, W, H, mobile);
   const d = x.getImageData(0, 0, W, H).data;
   const pts: { x: number; y: number; k: 0 | 1 | 2 }[] = [];
   const step = mobile ? 2 : 2;
@@ -97,7 +118,7 @@ function sampleLockup(W: number, H: number, family: string, mobile: boolean) {
   }
   // shuffle
   for (let i = pts.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [pts[i], pts[j]] = [pts[j], pts[i]]; }
-  return { pts, sunX: scx, sunY: hz };
+  return { pts, sunX, sunY };
 }
 
 export function createEngine(canvas: HTMLCanvasElement, opts: Opts = {}): Engine | null {
@@ -105,7 +126,8 @@ export function createEngine(canvas: HTMLCanvasElement, opts: Opts = {}): Engine
   if (!gl) return null;
   const mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 700;
   const DPR = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);
-  const W = window.innerWidth, H = window.innerHeight;
+  const rect0 = canvas.getBoundingClientRect();
+  const W = Math.max(1, rect0.width), H = Math.max(1, rect0.height);
   canvas.width = W * DPR; canvas.height = H * DPR;
   canvas.style.width = W + "px"; canvas.style.height = H + "px";
 
@@ -115,10 +137,14 @@ export function createEngine(canvas: HTMLCanvasElement, opts: Opts = {}): Engine
   gl.linkProgram(prog); gl.useProgram(prog);
   const uRes = gl.getUniformLocation(prog, "u_res"), uDpr = gl.getUniformLocation(prog, "u_dpr");
   const uScale = gl.getUniformLocation(prog, "u_scale"), uAlpha = gl.getUniformLocation(prog, "u_alpha");
-  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  gl.enable(gl.BLEND);
+  if (opts.blend === "normal") gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.ONE, gl.ONE);
+  const [C0, C1, C2] = opts.colors ?? [SUN, SKY, WHITE];
+  const [A0, A1] = opts.ambient ?? [SKY, GOLD];
+  const ALPHA = opts.alpha ?? 1, BLOOM = opts.bloom ?? 0.045;
   gl.viewport(0, 0, canvas.width, canvas.height);
 
-  const N = mobile ? 6000 : 15000;
+  const N = mobile ? (opts.count?.[0] ?? 6000) : (opts.count?.[1] ?? 15000);
   const STRIDE = 7;
   const buf = new Float32Array(N * STRIDE);
   const vbo = gl.createBuffer();
@@ -137,7 +163,7 @@ export function createEngine(canvas: HTMLCanvasElement, opts: Opts = {}): Engine
   const hasT = new Uint8Array(N), kind = new Uint8Array(N);
   const cr = new Float32Array(N), cg = new Float32Array(N), cb = new Float32Array(N);
 
-  const horizon = H * 0.58;
+  const horizon = H * (opts.horizon ?? 0.58);
   for (let i = 0; i < N; i++) {
     // scatter as dawn mist, denser near the horizon
     const gy = horizon + (Math.random() - 0.62) * H * 0.9 * Math.pow(Math.random(), 0.6);
@@ -146,43 +172,48 @@ export function createEngine(canvas: HTMLCanvasElement, opts: Opts = {}): Engine
     phase[i] = Math.random() * Math.PI * 2;
     size[i] = (mobile ? 1.5 : 1.5) + Math.random() * (mobile ? 2.0 : 2.2);
     base[i] = 0.25 + Math.random() * 0.45;
-    const c = Math.random() < 0.55 ? SKY : GOLD;
+    const c = Math.random() < 0.55 ? A0 : A1;
     cr[i] = c[0]; cg[i] = c[1]; cb[i] = c[2];
   }
 
   let sunX = W * 0.3, sunY = H * 0.44;
   let mx = -9999, my = -9999, mActive = 0, lastMove = 0;
-  let t0 = 0, raf = 0, started = false, burstAt = -1;
+  let t0 = 0, raf = 0, started = false, burstAt = -1, spread = 0, paused = false;
+  let rect = rect0;
 
   const family = (getComputedStyle(document.documentElement).getPropertyValue("--font-bricolage") || "sans-serif").trim();
-  const ready = (document.fonts?.load ? document.fonts.load(`600 64px ${family}`) : Promise.resolve()).catch(() => {});
+  const ready = opts.draw ? Promise.resolve() : (document.fonts?.load ? document.fonts.load(`600 64px ${family}`) : Promise.resolve()).catch(() => {});
   Promise.race([ready, new Promise((r) => setTimeout(r, 700))]).then(() => {
-    const s = sampleLockup(W, H, family, mobile);
+    const s = sample(W, H, opts.draw ?? lockup(family), mobile);
     sunX = s.sunX; sunY = s.sunY;
-    const take = Math.min(s.pts.length, Math.floor(N * 0.9));
+    const take = Math.min(s.pts.length, Math.floor(N * (1 - (opts.ambientShare ?? 0.1))));
     for (let i = 0; i < take; i++) {
       const p = s.pts[i];
       tx[i] = p.x; ty[i] = p.y; hasT[i] = 1; kind[i] = p.k;
       // gather order: the sun first, then the smile/tile, then the letters left to right
-      const order = p.k === 0 ? 0 : p.k === 1 ? 0.18 : 0.32 + ((p.x - W * 0.3) / W) * 0.55;
+      const order = opts.draw ? Math.abs(p.y - sunY) / H * 0.6 + (p.k === 0 ? 0 : 0.12) : p.k === 0 ? 0 : p.k === 1 ? 0.18 : 0.32 + ((p.x - W * 0.3) / W) * 0.55;
       delay[i] = clamp(order, 0, 0.9) + Math.random() * 0.35;
-      const c = p.k === 0 ? SUN : p.k === 1 ? SKY : WHITE;
+      const c = p.k === 0 ? C0 : p.k === 1 ? C1 : C2;
       cr[i] = c[0]; cg[i] = c[1]; cb[i] = c[2];
     }
     opts.onReady?.();
   });
 
-  const onMove = (e: PointerEvent) => { mx = e.clientX; my = e.clientY; lastMove = performance.now(); };
+  const onMove = (e: PointerEvent) => { mx = e.clientX - rect.left; my = e.clientY - rect.top; lastMove = performance.now(); };
+  const onRect = () => { rect = canvas.getBoundingClientRect(); };
+  window.addEventListener("scroll", onRect, { passive: true });
+  window.addEventListener("resize", onRect);
   const onLeave = () => { mx = -9999; my = -9999; };
   window.addEventListener("pointermove", onMove, { passive: true });
   window.addEventListener("pointerdown", onMove, { passive: true });
   window.addEventListener("pointerleave", onLeave);
 
   const R = mobile ? 90 : 140;
-  const GATHER = 0.9, GDUR = 1.5;
+  const GATHER = opts.gatherAt ?? 0.9, GDUR = 1.5, RISE = opts.rise ?? 4;
 
   let last = 0;
   const frame = (now: number) => {
+    if (paused) { raf = 0; last = 0; return; }
     raf = requestAnimationFrame(frame);
     // normalise to 60fps steps so 120Hz screens and slow devices animate at the same pace
     const st = last ? clamp((now - last) / 16.667, 0.25, 3) : 1; last = now;
@@ -198,9 +229,9 @@ export function createEngine(canvas: HTMLCanvasElement, opts: Opts = {}): Engine
       const wob = t * 0.35 + phase[i];
       // ambient drift: gentle flow rising off the horizon
       const ax = hx[i] + Math.sin(wob + hy[i] * 0.004) * 26 + Math.sin(t * 0.17 + phase[i] * 3) * 10;
-      const ay = hy[i] + Math.cos(wob * 0.8 + hx[i] * 0.003) * 18 - t * 4;
+      const ay = hy[i] + Math.cos(wob * 0.8 + hx[i] * 0.003) * 18 - t * RISE;
       if (hasT[i]) {
-        const f = easeInOut(clamp((t - GATHER - delay[i]) / GDUR));
+        const f = easeInOut(clamp((t - GATHER - delay[i]) / GDUR)) * (1 - spread);
         const shimmerX = Math.sin(t * 2.1 + phase[i]) * 0.6, shimmerY = Math.cos(t * 1.7 + phase[i]) * 0.6;
         dx = ax + (tx[i] + shimmerX - ax) * f; dy = ay + (ty[i] + shimmerY - ay) * f;
         k = 0.018 + f * 0.11;
@@ -236,6 +267,7 @@ export function createEngine(canvas: HTMLCanvasElement, opts: Opts = {}): Engine
       let a = (base[i] * (0.7 + 0.3 * Math.sin(t * 3 + phase[i] * 7)) + formed * 0.75 + speed) * appear;
       if (!hasT[i]) a *= 0.6;
       if (bt >= 0) a *= clamp(1 - bt / 0.9);
+      a *= ALPHA;
       const o = i * STRIDE;
       buf[o] = px[i]; buf[o + 1] = py[i];
       buf[o + 2] = size[i] * (hasT[i] ? 1 - formed * 0.15 : 1);
@@ -245,7 +277,7 @@ export function createEngine(canvas: HTMLCanvasElement, opts: Opts = {}): Engine
     gl.uniform2f(uRes, W, H); gl.uniform1f(uDpr, DPR);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf);
     // bloom pass: same points, large and faint, then the crisp pass on top
-    gl.uniform1f(uScale, 5.5); gl.uniform1f(uAlpha, 0.045);
+    gl.uniform1f(uScale, 5.5); gl.uniform1f(uAlpha, BLOOM);
     gl.drawArrays(gl.POINTS, 0, N);
     gl.uniform1f(uScale, 1); gl.uniform1f(uAlpha, 1);
     gl.drawArrays(gl.POINTS, 0, N);
@@ -254,11 +286,15 @@ export function createEngine(canvas: HTMLCanvasElement, opts: Opts = {}): Engine
   return {
     start() { if (started) return; started = true; t0 = performance.now(); raf = requestAnimationFrame(frame); },
     burst() { burstAt = performance.now(); },
+    setSpread(v: number) { spread = clamp(v); },
+    pause(p: boolean) { paused = p; if (!p && started && !raf) raf = requestAnimationFrame(frame); },
     destroy() {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onMove);
       window.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("scroll", onRect);
+      window.removeEventListener("resize", onRect);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };

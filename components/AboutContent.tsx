@@ -1,10 +1,13 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useScroll, useTransform, AnimatePresence, useMotionValueEvent, type MotionValue } from "motion/react";
 import { X } from "lucide-react";
 import { TEAM, type Person } from "@/lib/data";
 import { Reveal, ClipReveal, Counter, WordReveal, EASE, useReducedMotion } from "./motion";
+import SunShader from "./SunShader";
+
+const aboutSun = (w: number, h: number): [number, number, number] => [w / 2, h * 0.42 + 380, w >= 768 ? 537 : 420];
 
 /* ───────── Manifesto: words light up as you scroll ───────── */
 function Word({ w, i, total, progress, accent }: { w: string; i: number; total: number; progress: MotionValue<number>; accent: boolean }) {
@@ -20,10 +23,13 @@ export function Manifesto() {
   const plain = "We started Brightside because going to the dentist".split(" ");
   const acc = "shouldn’t feel like a punishment.".split(" ");
   const words = [...plain.map((w) => ({ w, a: false })), ...acc.map((w) => ({ w, a: true }))];
+  // the sun climbs as the sentence lights up
+  const rise = useMemo(() => ({ get: () => 0.55 - scrollYProgress.get() * 0.75 }), [scrollYProgress]);
   return (
     <section className="grain relative isolate overflow-hidden pt-[72px]">
       <div aria-hidden className="absolute inset-0 -z-20" style={{ background: "linear-gradient(180deg,#DCEBFF 0%,#F1F7FF 55%,#FFFFFF 100%)" }} />
-      <motion.div aria-hidden className="absolute left-1/2 top-[42%] -z-10 h-[760px] w-[760px] -translate-x-1/2 rounded-full"
+      <SunShader className="sun-gl pointer-events-none absolute inset-0 -z-10 h-full w-full" progress={rise} anchor={aboutSun} />
+      <motion.div aria-hidden className="sun-css absolute left-1/2 top-[42%] -z-10 h-[760px] w-[760px] -translate-x-1/2 rounded-full"
         initial={reduce ? false : { opacity: 0, y: 80 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.4, ease: EASE }}
         style={{ background: "radial-gradient(circle, #FFF1CC 0%, rgba(255,198,92,.45) 16%, rgba(140,200,255,.25) 42%, transparent 66%)" }} />
       <div className="mx-auto max-w-[1280px] px-5 pb-24 pt-16 md:px-8 md:pb-36 md:pt-24">

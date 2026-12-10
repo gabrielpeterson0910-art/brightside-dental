@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <>
-      <PageHero eyebrow="Services & pricing" title={["Honest care,", { accent: "honest prices." }]} sub="Every service we offer, what it involves, and what it typically costs. No fine print.">
+      <PageHero glyph="tooth" eyebrow="Services & pricing" title={["Honest care,", { accent: "honest prices." }]} sub="Every service we offer, what it involves, and what it typically costs. No fine print.">
         <ServiceSearch />
       </PageHero>
       <ServicesIndex />

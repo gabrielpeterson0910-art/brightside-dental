@@ -3,10 +3,11 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Plus } from "lucide-react";
 import { WordReveal, Reveal, EASE, useReducedMotion } from "./motion";
+import LightGlyph from "./LightGlyph";
 
 type Part = string | { accent: string };
 
-export function PageHero({ eyebrow, title, sub, children }: { eyebrow: string; title: Part[]; sub: string; children?: React.ReactNode }) {
+export function PageHero({ eyebrow, title, sub, children, glyph }: { eyebrow: string; title: Part[]; sub: string; children?: React.ReactNode; glyph?: "tooth" | "pin" }) {
   const reduce = useReducedMotion();
   return (
     <section className="grain relative isolate overflow-hidden pt-[72px]">
@@ -19,6 +20,7 @@ export function PageHero({ eyebrow, title, sub, children }: { eyebrow: string; t
         <motion.path d="M0 20 Q720 160 1440 20" fill="none" stroke="#8CC8FF" strokeWidth="1.5" vectorEffect="non-scaling-stroke"
           initial={reduce ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1, ease: [0.65, 0, 0.35, 1], delay: 0.15 }} />
       </svg>
+      {glyph && <LightGlyph glyph={glyph} className="pointer-events-none absolute inset-0 -z-10 h-full w-full" />}
       <div className="mx-auto max-w-[1280px] px-5 pb-28 pt-16 md:px-8 md:pb-36 md:pt-24">
         <motion.span className="eyebrow !bg-white/70" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>{eyebrow}</motion.span>
         <WordReveal as="h1" onLoad delay={0.1} parts={title} className="font-display mt-6 max-w-4xl text-[48px] font-medium leading-[1] tracking-[-0.035em] md:text-[80px]" />
