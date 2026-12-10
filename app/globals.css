@@ -124,3 +124,9 @@ body {
 /* Opening intro */
 html:not([data-intro="play"]) #intro-cover { display: none; }
 html[data-intro="play"] body { overflow: hidden; }
+
+/* WebGL sun fades in over the CSS sun, which then steps aside */
+.sun-gl{opacity:0;transition:opacity .9s cubic-bezier(.22,1,.36,1)}
+.sun-gl[data-ready="1"]{opacity:1}
+.sun-css{transition:opacity .9s cubic-bezier(.22,1,.36,1)}
+.sun-gl[data-ready="1"] ~ .sun-css{opacity:0 !important}

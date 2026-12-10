@@ -6,6 +6,10 @@ import { motion, useScroll, useTransform, useMotionValue, useSpring } from "moti
 import { Clock, Star, ShieldCheck, ArrowRight } from "lucide-react";
 import { Button } from "./Button";
 import { WordReveal, EASE, useReducedMotion } from "./motion";
+import SunShader from "./SunShader";
+
+const sunAnchor = (w: number): [number, number, number] =>
+  w >= 768 ? [w - 330, 450, 551] : [w - 20, 580, 396];
 
 function nextSlots() {
   const out: { label: string; iso: string }[] = [];
@@ -65,7 +69,8 @@ export default function HeroHome() {
     <section ref={ref} onPointerMove={onMove} className="grain relative isolate overflow-hidden pt-[72px]">
       <motion.div aria-hidden className="absolute inset-0 -z-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }}
         style={{ background: "linear-gradient(180deg,#D6E8FF 0%,#EAF3FF 38%,#F6FAFF 62%,#FFFFFF 100%)" }} />
-      <motion.div aria-hidden style={{ y: sunY, opacity: sunO }} className="absolute right-[-260px] top-[300px] -z-10 md:right-[-60px] md:top-[60px]">
+      <SunShader className="sun-gl pointer-events-none absolute inset-0 -z-10 h-full w-full" progress={scrollYProgress} anchor={sunAnchor} />
+      <motion.div aria-hidden style={{ y: sunY, opacity: sunO }} className="sun-css absolute right-[-260px] top-[300px] -z-10 md:right-[-60px] md:top-[60px]">
         <motion.div style={{ x: sx, y: sy }}>
           <motion.div initial={reduce ? false : { y: 80, scale: 0.85, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} transition={{ duration: 1.4, ease: EASE, delay: 0.1 }}>
             <div className="h-[560px] w-[560px] rounded-full md:h-[780px] md:w-[780px]" style={{ animation: reduce ? undefined : "breathe 6s ease-in-out infinite", background: "radial-gradient(circle at 50% 50%, #FFF1CC 0%, #FFD98A 9%, rgba(255,198,92,.62) 20%, rgba(255,214,140,.25) 36%, rgba(140,200,255,.30) 52%, transparent 68%)" }} />
