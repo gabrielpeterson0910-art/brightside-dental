@@ -122,5 +122,5 @@ body {
 }
 
 /* Opening intro */
-html[data-intro="done"] #intro { display: none; }
+html:not([data-intro="play"]) #intro-cover { display: none; }
 html[data-intro="play"] body { overflow: hidden; }
