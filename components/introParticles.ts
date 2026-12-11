@@ -21,6 +21,8 @@ type Opts = {
   horizon?: number;                  // where the mist sits (fraction of height)
   ambientShare?: number;             // fraction of particles left drifting
   rise?: number;                     // px/s the mist drifts upward (0 for long-lived scenes)
+  progress?: () => number;           // scroll-driven: 0..1 replaces the clock for gathering
+  scatter?: "horizon" | "sky";       // initial layout: mist on the horizon, or stars across the sky
 };
 export type Engine = { start: () => void; burst: () => void; destroy: () => void; setSpread: (v: number) => void; pause: (p: boolean) => void };
 
@@ -166,7 +168,7 @@ export function createEngine(canvas: HTMLCanvasElement, opts: Opts = {}): Engine
   const horizon = H * (opts.horizon ?? 0.58);
   for (let i = 0; i < N; i++) {
     // scatter as dawn mist, denser near the horizon
-    const gy = horizon + (Math.random() - 0.62) * H * 0.9 * Math.pow(Math.random(), 0.6);
+    const gy = opts.scatter === "sky" ? Math.pow(Math.random(), 1.35) * H * 1.02 - 10 : horizon + (Math.random() - 0.62) * H * 0.9 * Math.pow(Math.random(), 0.6);
     hx[i] = Math.random() * W; hy[i] = clamp(gy, -20, H + 20);
     px[i] = hx[i]; py[i] = hy[i] + 40 + Math.random() * 60;
     phase[i] = Math.random() * Math.PI * 2;
@@ -199,7 +201,8 @@ export function createEngine(canvas: HTMLCanvasElement, opts: Opts = {}): Engine
     opts.onReady?.();
   });
 
-  const onMove = (e: PointerEvent) => { mx = e.clientX - rect.left; my = e.clientY - rect.top; lastMove = performance.now(); };
+  // map through any CSS transform on the canvas (rect vs layout size)
+  const onMove = (e: PointerEvent) => { mx = (e.clientX - rect.left) * (W / rect.width); my = (e.clientY - rect.top) * (H / rect.height); lastMove = performance.now(); };
   const onRect = () => { rect = canvas.getBoundingClientRect(); };
   window.addEventListener("scroll", onRect, { passive: true });
   window.addEventListener("resize", onRect);
@@ -210,6 +213,7 @@ export function createEngine(canvas: HTMLCanvasElement, opts: Opts = {}): Engine
 
   const R = mobile ? 90 : 140;
   const GATHER = opts.gatherAt ?? 0.9, GDUR = 1.5, RISE = opts.rise ?? 4;
+  const PROG = opts.progress;
 
   let last = 0;
   const frame = (now: number) => {
@@ -223,6 +227,7 @@ export function createEngine(canvas: HTMLCanvasElement, opts: Opts = {}): Engine
     const recent = now - lastMove < 900 && mx > -999;
     mActive += ((recent ? 1 : 0) - mActive) * Math.min(1, 0.08 * st);
     const bt = burstAt > 0 ? (now - burstAt) / 1000 : -1;
+    const P = PROG ? PROG() : 0;
 
     for (let i = 0; i < N; i++) {
       let dx: number, dy: number, k: number;
@@ -231,7 +236,8 @@ export function createEngine(canvas: HTMLCanvasElement, opts: Opts = {}): Engine
       const ax = hx[i] + Math.sin(wob + hy[i] * 0.004) * 26 + Math.sin(t * 0.17 + phase[i] * 3) * 10;
       const ay = hy[i] + Math.cos(wob * 0.8 + hx[i] * 0.003) * 18 - t * RISE;
       if (hasT[i]) {
-        const f = easeInOut(clamp((t - GATHER - delay[i]) / GDUR)) * (1 - spread);
+        const g = PROG ? clamp((P - 0.1 - delay[i] * 0.16) / 0.26) : clamp((t - GATHER - delay[i]) / GDUR);
+        const f = easeInOut(g) * (1 - spread);
         const shimmerX = Math.sin(t * 2.1 + phase[i]) * 0.6, shimmerY = Math.cos(t * 1.7 + phase[i]) * 0.6;
         dx = ax + (tx[i] + shimmerX - ax) * f; dy = ay + (ty[i] + shimmerY - ay) * f;
         k = 0.018 + f * 0.11;
@@ -262,7 +268,7 @@ export function createEngine(canvas: HTMLCanvasElement, opts: Opts = {}): Engine
 
       // brightness: fade in, twinkle, brighter once formed, speed glow, fade out on burst
       const appear = clamp((t - (phase[i] % 1) * 0.5) / 0.8);
-      const formed = hasT[i] ? easeOutCubic(clamp((t - GATHER - delay[i]) / GDUR)) : 0;
+      const formed = hasT[i] ? easeOutCubic(PROG ? clamp((P - 0.1 - delay[i] * 0.16) / 0.26) : clamp((t - GATHER - delay[i]) / GDUR)) * (1 - spread) : 0;
       const speed = Math.min(1, Math.abs(vx[i]) + Math.abs(vy[i])) * 0.25;
       let a = (base[i] * (0.7 + 0.3 * Math.sin(t * 3 + phase[i] * 7)) + formed * 0.75 + speed) * appear;
       if (!hasT[i]) a *= 0.6;

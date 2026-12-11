@@ -5,7 +5,6 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MobileCTA from "@/components/MobileCTA";
 import SmoothScroll from "@/components/SmoothScroll";
-import Intro, { INTRO_SCRIPT } from "@/components/Intro";
 import { CLINIC } from "@/lib/data";
 
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
@@ -36,9 +35,7 @@ const jsonLd = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning className={`${bricolage.variable} ${instrument.variable} ${manrope.variable}`}>
-      <head><script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} /></head>
       <body className="antialiased">
-        <Intro />
         <a href="#main" className="skip-link">Skip to content</a>
         <SmoothScroll />
         <Navbar />

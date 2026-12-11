@@ -30,7 +30,7 @@ export function TrustBar() {
         <div className="marquee-wrap marquee-mask mt-12 overflow-hidden border-y border-line py-5">
           <div className="marquee flex w-max gap-14" style={{ ["--dur" as string]: "40s" }}>
             {[...INSURERS, ...INSURERS].map((n, i) => (
-              <span key={i} className="font-display whitespace-nowrap text-[20px] font-medium text-ink/35">{n}</span>
+              <span key={i} className="font-display whitespace-nowrap text-[20px] font-medium text-ink-2">{n}</span>
             ))}
           </div>
         </div>
@@ -133,7 +133,7 @@ function FearItem({ f, i }: { f: (typeof FEARS)[number]; i: number }) {
   return (
     <div ref={ref} className="grid gap-6 py-10 md:py-16 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-10">
       <div>
-        <span className={`font-display block text-[64px] font-medium leading-none transition-colors duration-700 md:text-[96px] ${inView ? "text-brand" : "text-line"}`}>{f.n}</span>
+        <span aria-hidden className={`font-display block text-[64px] font-medium leading-none transition-colors duration-700 md:text-[96px] ${inView ? "text-brand" : "text-[#7F93B3]"}`}>{f.n}</span>
         <h3 className="font-display mt-4 text-[28px] font-medium tracking-[-0.02em] text-ink md:text-[32px]">{f.fear}</h3>
         <p className="mt-3 max-w-md text-[17px] leading-relaxed text-ink-2">{f.fix}</p>
       </div>

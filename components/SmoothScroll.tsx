@@ -1,6 +1,8 @@
 "use client";
 import { useEffect } from "react";
 import Lenis from "lenis";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { usePathname } from "next/navigation";
 import { scrollToEl } from "@/lib/scroll";
 
@@ -10,12 +12,15 @@ export default function SmoothScroll() {
   const pathname = usePathname();
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    gsap.registerPlugin(ScrollTrigger);
     const lenis = new Lenis({ lerp: 0.1, smoothWheel: true, anchors: { offset: -96 } });
     window.__lenis = lenis;
-    let raf = 0;
-    const loop = (t: number) => { lenis.raf(t); raf = requestAnimationFrame(loop); };
-    raf = requestAnimationFrame(loop);
-    return () => { cancelAnimationFrame(raf); lenis.destroy(); window.__lenis = undefined; };
+    // one clock: Lenis drives ScrollTrigger, GSAP's ticker drives Lenis
+    lenis.on("scroll", ScrollTrigger.update);
+    const tick = (t: number) => lenis.raf(t * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+    return () => { gsap.ticker.remove(tick); lenis.destroy(); window.__lenis = undefined; };
   }, []);
   useEffect(() => {
     const hash = window.location.hash;

@@ -29,7 +29,7 @@ export default function MobileCTA() {
   return (
     <AnimatePresence>
       {show && (
-        <motion.div className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-2 lg:hidden"
+        <motion.div className="mobile-cta fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-2 lg:hidden"
           initial={{ y: 100 }} animate={{ y: 0 }} exit={{ y: 100 }} transition={{ type: "spring", stiffness: 300, damping: 30 }}>
           <div className="glass flex items-center gap-2 rounded-[22px] p-2">
             <Link href="/contact#book" className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-brand text-[15px] font-semibold text-white active:scale-[.98]">

@@ -23,7 +23,7 @@ export function Logo({ dark = false }: { dark?: boolean }) {
     <span className="inline-flex items-center gap-2.5">
       <LogoMark />
       <span className="flex items-baseline gap-1.5 leading-none">
-        <span className={`font-display text-[21px] font-semibold ${dark ? "text-white" : "text-ink"}`}>Brightside</span>
+        <span className={`font-display text-[21px] font-semibold ${dark ? "text-white" : "text-ink"}`}>Brightside</span>{" "}
         <span className={`text-[15px] font-medium ${dark ? "text-white/60" : "text-ink-2"}`}>Dental</span>
       </span>
     </span>
