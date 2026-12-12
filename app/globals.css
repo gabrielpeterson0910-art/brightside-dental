@@ -138,5 +138,49 @@ html[data-night] header .glass { background: rgba(5, 15, 36, .5) !important; bor
 html[data-night] header .text-ink { color: #fff !important; }
 html[data-night] header .text-ink-2 { color: rgba(255, 255, 255, .68) !important; }
 html[data-night] header button[aria-controls="mobile-menu"] { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.14); color: #fff; }
-html[data-scene] .mobile-cta > div { transform: translateY(160%); }
 .mobile-cta > div { transition: transform .5s cubic-bezier(.22,1,.36,1); }
+
+/* ── cinematic hero ── */
+.hc { --dk: 0; } .hc-cine { --dk: 1; }
+.hc-cine .hc-copy { color: color-mix(in srgb, rgba(230,238,255,.78) calc(var(--dk) * 100%), var(--ink-2)); }
+.hc-hint i { background: linear-gradient(currentColor 50%, transparent 50%) 0 0 / 1px 200%; animation: hc-drip 1.8s cubic-bezier(.6,0,.4,1) infinite; }
+@keyframes hc-drip { to { background-position: 0 -36px; } }
+.hc-sweep { mix-blend-mode: screen; opacity: calc(.15 + .85 * var(--dk));
+  background: linear-gradient(112deg, transparent 44%, rgba(255,246,224,.38) 50%, transparent 56%) no-repeat; background-size: 300% 100%; background-position: 100% 0;
+  -webkit-mask-image: radial-gradient(ellipse 26% 24% at 50% 48%, #000 40%, transparent 100%); mask-image: radial-gradient(ellipse 26% 24% at 50% 48%, #000 40%, transparent 100%); }
+html[data-night] .hc-copy .hc-solid { background: #fff; color: var(--ink); }
+html[data-night] .hc-copy .hc-ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); border-color: transparent; }
+.hc-cine .hc-tag .ln > span { transform: translateY(110%); }
+.hc-cine .hc-word span { opacity: .01; }
+html[data-night] .mobile-cta .glass { background: rgba(5,15,36,.55); border-color: rgba(255,255,255,.1); }
+
+/* ───── Home cinematic sections ───── */
+.st-w{color:#C5D0E2;transition:color .2s}
+.st-static .st-w{color:var(--ink)}
+.st-pill{display:inline-block;vertical-align:middle;height:.86em;width:0;margin:0 .14em 0 0;border-radius:999px;overflow:hidden;position:relative;top:-.06em;opacity:.3}
+.st-static .st-pill{width:2em;opacity:1}
+.st-pill img{width:100%;height:100%;object-fit:cover;display:block;min-width:2.1em}
+.tr-grid{background-image:linear-gradient(rgba(140,200,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(140,200,255,.06) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%)}
+.tr{--tp:0}
+.tr-bar{transform:scaleX(var(--tp))}
+.tr-art *{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s var(--ease-out)}
+.tr-art [stroke-dasharray="3 5"]{stroke-dasharray:1;opacity:.5}
+.tr-plate.on .tr-art *{stroke-dashoffset:0}
+.tr-plate.on .tr-art *:nth-child(2){transition-delay:.15s}.tr-plate.on .tr-art *:nth-child(3){transition-delay:.3s}.tr-plate.on .tr-art *:nth-child(n+4){transition-delay:.45s}
+.tr-plate{transition:border-color .4s,background-color .4s}
+.tr-plate:hover{border-color:rgba(140,200,255,.35);background-color:rgba(255,255,255,.05)}
+@media (prefers-reduced-motion: reduce){.tr-art *{stroke-dashoffset:0!important;transition:none}}
+.fv-frame:not(:first-child){clip-path:inset(100% 0 0 0)}
+.fv-bar i{transform:scaleX(0)}
+.fv-copy{opacity:0;transform:translateY(28px);filter:blur(6px);transition:opacity .7s var(--ease-out),transform .9s var(--ease-out),filter .7s var(--ease-out);pointer-events:none}
+.fv-copy[data-past="true"]{transform:translateY(-28px)}
+.fv-copy[data-on="true"]{opacity:1;transform:none;filter:none;pointer-events:auto}
+.fv-clock{animation:fvclock .8s var(--ease-out)}
+@keyframes fvclock{from{opacity:0;transform:translateY(.25em);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+/* hero lite mode (software GL / slow devices): CSS light, SVG mark */
+.hc-litebg,.hc-litemark{display:none}
+.hc-lite .hc-litebg{display:block;background:linear-gradient(180deg,#9CC6FF 0%,#DCEBFF 55%,#FFFFFF 100%)}
+.hc-lite .hc-litebg::after{content:"";position:absolute;inset:0;opacity:var(--dk);background:radial-gradient(ellipse 60% 55% at 50% 38%,rgba(255,206,130,.28),transparent 70%),radial-gradient(ellipse 30% 70% at 50% 0%,rgba(255,236,200,.16),transparent 70%),linear-gradient(180deg,#050D22,#071634 70%,#0A1D45)}
+.hc-lite .hc-litemark{display:block;animation:hclite 1.6s var(--ease-out) .5s both}
+.hc-lite canvas{display:none}
+@keyframes hclite{from{opacity:0;transform:translate(-50%,-44%) scale(.92);filter:blur(10px)}to{opacity:1;transform:translate(-50%,-50%) scale(1);filter:none}}

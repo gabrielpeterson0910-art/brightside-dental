@@ -35,6 +35,7 @@ const jsonLd = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning className={`${bricolage.variable} ${instrument.variable} ${manrope.variable}`}>
+      <head><script dangerouslySetInnerHTML={{ __html: "try{if(location.pathname==='/'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.setAttribute('data-night','')}catch(e){}" }} /></head>
       <body className="antialiased">
         <a href="#main" className="skip-link">Skip to content</a>
         <SmoothScroll />

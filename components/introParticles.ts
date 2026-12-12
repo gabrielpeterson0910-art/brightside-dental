@@ -24,7 +24,7 @@ type Opts = {
   progress?: () => number;           // scroll-driven: 0..1 replaces the clock for gathering
   scatter?: "horizon" | "sky";       // initial layout: mist on the horizon, or stars across the sky
 };
-export type Engine = { start: () => void; burst: () => void; destroy: () => void; setSpread: (v: number) => void; pause: (p: boolean) => void };
+export type Engine = { start: () => void; burst: () => void; destroy: () => void; setSpread: (v: number) => void; pause: (p: boolean) => void; advance: (sec: number) => void };
 
 const VS = `
 attribute vec2 a_pos; attribute float a_size; attribute vec4 a_col;
@@ -127,7 +127,7 @@ export function createEngine(canvas: HTMLCanvasElement, opts: Opts = {}): Engine
   const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false, powerPreference: "high-performance" });
   if (!gl) return null;
   const mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 700;
-  const DPR = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);
+  const DPR = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
   const rect0 = canvas.getBoundingClientRect();
   const W = Math.max(1, rect0.width), H = Math.max(1, rect0.height);
   canvas.width = W * DPR; canvas.height = H * DPR;
@@ -293,6 +293,7 @@ export function createEngine(canvas: HTMLCanvasElement, opts: Opts = {}): Engine
     start() { if (started) return; started = true; t0 = performance.now(); raf = requestAnimationFrame(frame); },
     burst() { burstAt = performance.now(); },
     setSpread(v: number) { spread = clamp(v); },
+    advance(sec: number) { t0 -= sec * 1000; },
     pause(p: boolean) { paused = p; if (!p && started && !raf) raf = requestAnimationFrame(frame); },
     destroy() {
       cancelAnimationFrame(raf);
