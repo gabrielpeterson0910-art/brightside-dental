@@ -3,41 +3,16 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "./Button";
-import { createEngine, type Draw, type Engine } from "./introParticles";
 
 /**
- * Cinematic opening. A dark studio with letterbox bars; a slate names the clinic; a beam of
- * first light flickers on, dust drifts in it, and thousands of motes condense into the
- * Brightside mark. The name passes *through* the mark: the sun is behind the letters, the smile
- * in front. Scrolling lifts the bars and turns the studio lights up: night becomes morning.
- * Layers (back to front): studio shader → sun particles → name → smile particles → dust → bars → copy.
+ * Cinematic opening. A dark studio with letterbox bars; a slate names the clinic; a beam of first
+ * light flickers on with dust floating in it. Then the mark is lit like a title sequence: the sun
+ * rises over the name from behind a horizon, its rays strike on one by one, a horizontal lens flare
+ * crosses the frame, and the smile is drawn underneath by a travelling point of light.
+ * Scrolling lifts the bars and turns the studio lights up: night becomes morning and the mark
+ * settles into the clean brand colours.
  */
 
-/* ── geometry shared by both particle layers ── */
-const geo = (W: number, H: number, mobile: boolean) => {
-  const S = mobile ? Math.min(W * 0.92, H * 0.42) : Math.min(W * 0.46, H * 0.62);
-  return { S, cx: W / 2, cy: H * (mobile ? 0.44 : 0.47) };
-};
-const drawSun: Draw = (x, W, H, mobile) => {
-  const { S, cx, cy } = geo(W, H, mobile);
-  x.fillStyle = "rgb(255,0,0)";
-  x.beginPath(); x.arc(cx, cy, S * 0.2, Math.PI, 0); x.closePath(); x.fill();
-  x.strokeStyle = "rgb(255,0,0)"; x.lineCap = "round"; x.lineWidth = Math.max(2, S * 0.02);
-  for (let i = 0; i < 7; i++) {
-    const a = Math.PI + (i + 1) * (Math.PI / 8);
-    x.beginPath(); x.moveTo(cx + Math.cos(a) * S * 0.27, cy + Math.sin(a) * S * 0.27); x.lineTo(cx + Math.cos(a) * S * 0.35, cy + Math.sin(a) * S * 0.35); x.stroke();
-  }
-  return { sunX: cx, sunY: cy };
-};
-const drawSmile: Draw = (x, W, H, mobile) => {
-  const { S, cx, cy } = geo(W, H, mobile);
-  x.strokeStyle = "rgb(0,255,0)"; x.lineCap = "round"; x.lineWidth = Math.max(3, S * 0.045);
-  x.beginPath(); x.moveTo(cx - S * 0.5, cy + S * 0.02);
-  x.bezierCurveTo(cx - S * 0.3, cy + S * 0.4, cx + S * 0.3, cy + S * 0.4, cx + S * 0.5, cy + S * 0.02); x.stroke();
-  return { sunX: cx, sunY: cy };
-};
-
-/* ── studio: background shader + dust in the beam (after the Alba study) ── */
 const COMMON = `
 precision mediump float;
 uniform vec2 uRes,uM;uniform float uT,uDark,uBeam,uPush;
@@ -74,7 +49,7 @@ void main(){float z=aP.z;
  float b=beamAt(p);
  float blur=abs(z-.55)*1.4;
  gl_PointSize=(mix(1.3,4.,z)+blur*14.)*uRes.y/900.;
- vA=(.05+1.5*b)/(1.+blur*3.)*uBeam*uDark;vB=blur;
+ vA=(.03+.9*b)/(1.+blur*3.)*uBeam*uDark;vB=blur;
  gl_Position=vec4(p.x*2./asp,p.y*2.,0.,1.);}`;
 const PT_F = `precision mediump float;varying float vA,vB;
 void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;
@@ -116,6 +91,7 @@ function makeStudio(cv: HTMLCanvasElement, cs: CS, count: number) {
   };
 }
 
+
 const LETTERS = "Brightside".split("");
 
 function isSoftwareGL() {
@@ -134,15 +110,59 @@ function cpuSlow() {
   return performance.now() - t > 28 + (x > Infinity ? 1 : 0);
 }
 
+
+const RAYS = [...Array(7)].map((_, i) => {
+  const a = Math.PI * (0.115 + i * 0.128);
+  return { x1: 120 - Math.cos(a) * 52, y1: 92 - Math.sin(a) * 52, x2: 120 - Math.cos(a) * 74, y2: 92 - Math.sin(a) * 74 };
+});
+const SMILE = "M18 20C70 78 170 78 222 20";
+
+function Mark() {
+  return (
+    <>
+      {/* sun + rays, sitting on the name */}
+      <div aria-hidden className="hc-sunwrap pointer-events-none absolute bottom-[0.97em] left-1/2 w-[1.6em] -ml-[0.8em]">
+        <div className="hc-halo absolute left-1/2 top-[62%] h-[2.4em] w-[2.4em] -ml-[1.2em] -mt-[1.2em] rounded-full" />
+        <svg viewBox="0 0 240 96" className="hc-sun relative block w-full overflow-visible">
+          <defs>
+            <clipPath id="hc-hz"><rect x="-40" y="-60" width="320" height="152" /></clipPath>
+            <radialGradient id="hc-disc" cx="50%" cy="85%" r="75%"><stop offset="0" stopColor="#FFF4D6" /><stop offset=".55" stopColor="#FFD27A" /><stop offset="1" stopColor="#FFB443" /></radialGradient>
+            <filter id="hc-bloom" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" /></filter>
+          </defs>
+          <g clipPath="url(#hc-hz)">
+            <g className="hc-disc">
+              <path d="M78 92a42 42 0 0 1 84 0Z" fill="url(#hc-disc)" filter="url(#hc-bloom)" className="hc-bloomed" />
+              <path d="M78 92a42 42 0 0 1 84 0Z" fill="url(#hc-disc)" />
+            </g>
+          </g>
+          {RAYS.map((r, i) => (
+            <g key={i} className="hc-ray">
+              <line {...r} stroke="#FFD27A" strokeWidth="9" strokeLinecap="round" pathLength={1} filter="url(#hc-bloom)" className="hc-bloomed" />
+              <line {...r} stroke="#FFC65C" strokeWidth="7" strokeLinecap="round" pathLength={1} />
+            </g>
+          ))}
+        </svg>
+      </div>
+      {/* the smile, drawn by a travelling point of light, under the descenders */}
+      <div aria-hidden className="hc-smilewrap pointer-events-none absolute left-1/2 top-[1.06em] w-[1.7em] -ml-[0.85em]">
+        <svg viewBox="0 0 240 80" className="hc-smile block w-full overflow-visible">
+          <path d={SMILE} fill="none" stroke="#9CCBFF" strokeWidth="14" strokeLinecap="round" pathLength={1} filter="url(#hc-bloom)" className="hc-bloomed hc-smile-p" />
+          <path d={SMILE} fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round" pathLength={1} className="hc-smile-p" />
+          <circle className="hc-head" r="9" cx="18" cy="20" fill="#fff" filter="url(#hc-bloom)" />
+          <circle className="hc-head" r="4" cx="18" cy="20" fill="#fff" />
+        </svg>
+      </div>
+    </>
+  );
+}
+
 export default function HeroCine() {
   const root = useRef<HTMLElement>(null);
   const studio = useRef<HTMLCanvasElement>(null);
-  const back = useRef<HTMLCanvasElement>(null);
-  const front = useRef<HTMLCanvasElement>(null);
   const [mode, setMode] = useState<"pending" | "cine" | "static">("pending");
 
   useEffect(() => {
-    const ok = !window.matchMedia("(prefers-reduced-motion: reduce)").matches && !!document.createElement("canvas").getContext("webgl");
+    const ok = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setMode(ok ? "cine" : "static");
   }, []);
 
@@ -155,93 +175,109 @@ export default function HeroCine() {
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const cs: CS = { dark: 1, beam: 0, push: 0, mx: 0, my: 0, tx: 0, ty: 0 };
 
-    // Lite mode: software-rendered WebGL or a slow CPU gets the same film with CSS light instead of shaders
+    // Lite mode: software-rendered WebGL or a slow CPU gets the beam in CSS instead of the shader
     const force = location.search.includes("gl=force");
     let lite = !force && (isSoftwareGL() || cpuSlow());
     if (lite) el.classList.add("hc-lite");
-
     let st: ReturnType<typeof makeStudio> = null;
-    try { st = !lite && studio.current ? makeStudio(studio.current, cs, mobile ? 220 : 480) : null; } catch { st = null; }
-
-    // the mark: sun (+ stars) behind the name, smile in front of it
-    const common = { blend: "normal" as const, rise: 0, gatherAt: 1.7, bloom: mobile ? 0 : 0.04 };
-    let eb: Engine | null = null, ef: Engine | null = null;
-    try {
-      if (lite) throw 0;
-      if (back.current) eb = createEngine(back.current, { ...common, draw: drawSun, scatter: "sky", count: [3200, 9000], ambientShare: 0.45,
-        colors: [[1, 0.78, 0.36], [1, 0.78, 0.36], [1, 0.78, 0.36]], ambient: [[0.95, 0.96, 1], [1, 0.86, 0.6]] });
-      if (front.current) ef = createEngine(front.current, { ...common, draw: drawSmile, scatter: "sky", count: [1400, 3600], ambientShare: 0.04,
-        colors: [[0.55, 0.76, 1], [0.55, 0.76, 1], [0.55, 0.76, 1]], ambient: [[0.6, 0.78, 1], [0.6, 0.78, 1]] });
-    } catch { eb = ef = null; }
-    eb?.start(); ef?.start();
+    try { st = !lite && studio.current ? makeStudio(studio.current, cs, mobile ? 70 : 150) : null; } catch { st = null; }
+    if (!st) { lite = true; el.classList.add("hc-lite"); }
 
     const W0 = [255, 255, 255], W1 = [10, 30, 63];
+    const S0 = [156, 203, 255], S1 = [47, 107, 255];
     const word = el.querySelector<HTMLElement>(".hc-word");
+    const smile = el.querySelector<HTMLElement>(".hc-smile");
+    const mix = (a: number[], b: number[], d: number) => `rgb(${b.map((v, i) => Math.round(v + (a[i] - v) * d)).join(",")})`;
     const applyDark = () => {
       const d = cs.dark;
-      if (word) word.style.color = `rgb(${W1.map((v, i) => Math.round(v + (W0[i] - v) * d)).join(",")})`;
+      if (word) word.style.color = mix(W0, W1, d);
+      if (smile) smile.style.color = mix(S0, S1, d);
       html.toggleAttribute("data-night", d > 0.5);
       el.style.setProperty("--dk", d.toFixed(3));
     };
     applyDark();
 
-    // render loop (paused off screen)
-    let raf = 0, run = false;
+    // render loop (paused off screen) with a governor: slow first frames drop to lite
+    let raf = 0, run = false, last = 0;
+    const dts: number[] = [];
     const t0 = performance.now();
-    let last = 0; const dts: number[] = [];
-    const goLite = () => {
-      lite = true; el.classList.add("hc-lite");
-      eb?.destroy(); ef?.destroy(); st?.destroy(); eb = ef = null; st = null;
-    };
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
       const t = (now - t0) / 1000;
-      // runtime governor: if the first frames are slow, drop to lite instead of stuttering
       if (!lite && !force && dts.length < 8) {
         if (last) dts.push(now - last);
         last = now;
-        if (dts.length === 8) { const m = [...dts].sort((a, b) => a - b)[4]; if (m > 45) goLite(); }
+        if (dts.length === 8 && [...dts].sort((a, b) => a - b)[4] > 45) { lite = true; el.classList.add("hc-lite"); st?.destroy(); st = null; }
       }
       if (!fine) { cs.tx = Math.sin(t * 0.25) * 0.45; cs.ty = Math.cos(t * 0.2) * 0.25; }
       cs.mx += (cs.tx - cs.mx) * 0.05; cs.my += (cs.ty - cs.my) * 0.05;
+      el.style.setProperty("--bm", cs.beam.toFixed(3));
+      el.style.setProperty("--mx", cs.mx.toFixed(3));
       st?.draw(t);
     };
     const rs = () => st?.resize(); rs(); window.addEventListener("resize", rs);
     const io = new IntersectionObserver(([e]) => {
-      const v = e.isIntersecting; eb?.pause(!v); ef?.pause(!v);
+      const v = e.isIntersecting;
       if (v && !run) { run = true; raf = requestAnimationFrame(loop); } else if (!v && run) { run = false; cancelAnimationFrame(raf); }
     });
     io.observe(el);
     const onMove = (e: PointerEvent) => { cs.tx = (e.clientX / innerWidth - 0.5) * 2; cs.ty = -(e.clientY / innerHeight - 0.5) * 2; };
     if (fine) window.addEventListener("pointermove", onMove, { passive: true });
 
+    // the point of light that draws the smile
+    const smilePath = el.querySelector<SVGPathElement>(".hc-smile-p");
+    const heads = q(".hc-head");
+    const pen = { p: 0 };
+    const placeHead = () => {
+      if (!smilePath) return;
+      const L = smilePath.getTotalLength(), pt = smilePath.getPointAtLength(L * pen.p);
+      heads.forEach((h) => { h.setAttribute("cx", pt.x.toFixed(1)); h.setAttribute("cy", pt.y.toFixed(1)); });
+    };
+
     const ctx = gsap.context(() => {
-      // ── the opening, like a film: slate, the light flickers on, the mark condenses, the name rises
       const intro = gsap.timeline({ defaults: { ease: "expo.out" } });
-      if (lite) intro.timeScale(2.2);
+      if (lite) intro.timeScale(1.6);
       intro.fromTo(q(".hc-slate"), { opacity: 0, letterSpacing: "0.55em" }, { opacity: 1, letterSpacing: "0.32em", duration: 1.6, ease: "power2.out" }, 0.2)
+        // the light flickers on
         .to(cs, { beam: 0.6, duration: 0.06, ease: "none" }, 1.45).to(cs, { beam: 0.08, duration: 0.1, ease: "none" }, 1.52)
         .to(cs, { beam: 0.85, duration: 0.05, ease: "none" }, 1.66).to(cs, { beam: 0.3, duration: 0.08, ease: "none" }, 1.72)
         .to(cs, { beam: 1, duration: 1.5, ease: "power2.out" }, 1.82)
-        .to(q(".hc-slate"), { opacity: 0, y: -12, duration: 0.7, ease: "power2.in" }, 2.5)
-        .fromTo(q(".hc-word span"), { yPercent: 105, opacity: 0.01, filter: "blur(16px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", duration: 1.4, stagger: 0.07 }, 3.0)
+        .to(q(".hc-slate"), { opacity: 0, y: -12, filter: "blur(6px)", duration: 0.8, ease: "power2.in" }, 2.5)
+        // the name rises out of the dark
+        .fromTo(q(".hc-word span"), { yPercent: 60, opacity: 0.01, filter: "blur(18px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", duration: 1.6, stagger: 0.06 }, 2.9)
+        // the sun rises over it, rays strike on one by one
+        .fromTo(q(".hc-halo"), { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 2.4, ease: "power2.out" }, 3.4)
+        .fromTo(q(".hc-disc"), { y: 58 }, { y: 0, duration: 1.9, ease: "power3.out" }, 3.5)
+        .fromTo(q(".hc-ray line"), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, stagger: { each: 0.07, from: "center" }, ease: "power2.out" }, 4.35)
+        // anamorphic flare as the sun crests
+        .fromTo(q(".hc-flare"), { opacity: 0, scaleX: 0.1 }, { opacity: 1, scaleX: 1, duration: 0.5, ease: "power2.out" }, 4.3)
+        .to(q(".hc-flare"), { opacity: 0.35, duration: 2.2, ease: "power2.inOut" }, 4.8)
+        // the smile is drawn by a travelling point of light
+        .set(q(".hc-smile-p"), { strokeDasharray: 1, strokeDashoffset: 1 }, 0)
+        .set(q(".hc-head"), { opacity: 0 }, 0)
+        .to(q(".hc-head"), { opacity: 1, duration: 0.2, ease: "none" }, 4.6)
+        .to(q(".hc-smile-p"), { strokeDashoffset: 0, duration: 1.3, ease: "power2.inOut" }, 4.6)
+        .to(pen, { p: 1, duration: 1.3, ease: "power2.inOut", onUpdate: placeHead }, 4.6)
+        .to(q(".hc-head"), { opacity: 0, duration: 0.6, ease: "power1.in" }, 5.8)
         .fromTo(q(".hc-copy > p"), { y: 14 }, { y: 0, duration: 1 }, 0.3)
-        .fromTo(q(".hc-copy > div"), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1, stagger: 0.08 }, 3.5)
-        .fromTo(q(".hc-sweep"), { backgroundPosition: "100% 0" }, { backgroundPosition: "0% 0", duration: 2.4, ease: "power2.inOut" }, 3.6)
+        .fromTo(q(".hc-copy > div"), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1, stagger: 0.08 }, 5.2)
+        .fromTo(q(".hc-sweep"), { backgroundPosition: "100% 0" }, { backgroundPosition: "0% 0", duration: 2.4, ease: "power2.inOut" }, 5.6)
         .add(() => { gsap.fromTo(q(".hc-sweep"), { backgroundPosition: "100% 0" }, { backgroundPosition: "0% 0", duration: 2.6, ease: "power2.inOut", repeat: -1, repeatDelay: 6.5 }); }, "+=3");
+      // gentle breathing once lit
+      gsap.to(q(".hc-halo"), { scale: 1.08, opacity: 0.85, duration: 3.2, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 6 });
       // anyone who starts scrolling gets the film at 4x
-      const hurry = () => { if (intro.progress() < 1) { intro.timeScale(4); eb?.advance(1.6); ef?.advance(1.6); } };
-      const evs = ["wheel", "touchstart", "keydown"] as const;
-      evs.forEach((ev) => window.addEventListener(ev, hurry, { passive: true, once: true }));
+      const hurry = () => { if (intro.progress() < 1) intro.timeScale(4); };
+      (["wheel", "touchstart", "keydown"] as const).forEach((ev) => window.addEventListener(ev, hurry, { passive: true, once: true }));
 
-      // ── scroll: the bars lift, the studio lights come up, the name passes through the mark
+      // scroll: the bars lift, the studio lights come up, the mark settles into brand colours
       const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top top", end: "bottom bottom", scrub: 0.8 } });
       tl.to(q(".hc-bars i"), { scaleY: 0, duration: 0.16, ease: "none" }, 0)
         .to(cs, { dark: 0, duration: 0.36, ease: "power1.inOut", onUpdate: applyDark }, 0.1)
         .to(cs, { push: 1, duration: 1, ease: "none" }, 0)
-        .fromTo(q(".hc-word"), { xPercent: mobile ? 0 : 6 }, { xPercent: mobile ? -4 : -14, duration: 1, ease: "none" }, 0)
-        .to(q(".hc-word span"), { y: (i: number) => [-8, 6, -4, 9, -6, 5, -9, 4, -5, 7][i] + "%", duration: 1, ease: "none" }, 0)
-        .to(q(".hc-mark"), { rotate: 6, y: mobile ? "4vh" : "7vh", scale: 0.86, duration: 1, ease: "none" }, 0)
+        .to(q(".hc-flare"), { opacity: 0, duration: 0.2, ease: "none" }, 0.1)
+        .fromTo(q(".hc-lockup"), { scale: 1, y: 0 }, { scale: mobile ? 0.92 : 0.84, y: mobile ? "3vh" : "6vh", duration: 1, ease: "none" }, 0)
+        .to(q(".hc-word span"), { y: (i: number) => [-6, 4, -3, 7, -5, 4, -7, 3, -4, 5][i] + "%", duration: 1, ease: "none" }, 0)
+        .to(q(".hc-sunwrap"), { y: "-0.06em", duration: 1, ease: "none" }, 0)
         .to(q(".hc-copy"), { opacity: 0, y: -20, duration: 0.25, ease: "none" }, 0)
         .fromTo(q(".hc-tag .ln > span"), { yPercent: 110, y: 0 }, { yPercent: 0, y: 0, duration: 0.25, stagger: 0.08, ease: "power2.out" }, 0.45)
         .fromTo(q(".hc-tag"), { y: 30 }, { y: 0, duration: 0.5, ease: "none" }, 0.45);
@@ -250,7 +286,7 @@ export default function HeroCine() {
     return () => {
       ctx.revert(); io.disconnect(); cancelAnimationFrame(raf);
       window.removeEventListener("resize", rs); window.removeEventListener("pointermove", onMove);
-      eb?.destroy(); ef?.destroy(); st?.destroy();
+      st?.destroy();
       html.removeAttribute("data-night");
     };
   }, [mode]);
@@ -261,6 +297,7 @@ export default function HeroCine() {
     <section ref={root} id="top" aria-label="Brightside Dental" className={cine ? "hc hc-cine relative h-[200vh] md:h-[260vh]" : "hc relative"}>
       <div className={cine ? "hc-stage sticky top-0 h-[100svh] overflow-hidden bg-[#040B1C]" : "hc-stage relative overflow-hidden bg-[linear-gradient(180deg,#CFE3FF,#FFFFFF)] pb-16 pt-28"}>
         {cine && <div aria-hidden className="hc-litebg absolute inset-0" />}
+        {cine && <i aria-hidden className="hc-cssbeam pointer-events-none absolute inset-0 overflow-hidden" />}
         {cine && <canvas ref={studio} aria-hidden className="absolute inset-0 h-full w-full" />}
 
         {/* tagline, revealed as the lights come up */}
@@ -269,34 +306,18 @@ export default function HeroCine() {
           <span className="ln block overflow-hidden pb-[0.06em]"><span className="block">of the dental chair.</span></span>
         </p>
 
-        <div className="hc-mark absolute inset-0">
-          {cine && <canvas ref={back} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />}
-          {!cine && (
-            <svg aria-hidden viewBox="0 0 120 70" className="mx-auto mt-40 block h-28 w-48">
-              <path d="M36 40a24 24 0 0 1 48 0Z" fill="#FFC65C" />
-              <path d="M6 41c16 26 92 26 108 0" fill="none" stroke="#2F6BFF" strokeWidth="6" strokeLinecap="round" />
-            </svg>
-          )}
-          {cine && (
-            <svg aria-hidden viewBox="0 0 240 150" className="hc-litemark pointer-events-none absolute left-1/2 top-[37%] w-[min(64vw,560px)]">
-              <defs><radialGradient id="hcg" cx="50%" cy="60%" r="50%"><stop offset="0" stopColor="#FFE3A3" stopOpacity=".9" /><stop offset="1" stopColor="#FFC65C" stopOpacity="0" /></radialGradient></defs>
-              <circle cx="120" cy="80" r="66" fill="url(#hcg)" opacity=".5" />
-              {[...Array(7)].map((_, i) => { const a = Math.PI * (0.12 + i * 0.127); return <path key={i} d={`M${120 - Math.cos(a) * 58} ${84 - Math.sin(a) * 58}L${120 - Math.cos(a) * 76} ${84 - Math.sin(a) * 76}`} stroke="#FFC65C" strokeWidth="5" strokeLinecap="round" />; })}
-              <path d="M76 84a44 44 0 0 1 88 0Z" fill="#FFC65C" />
-              <path d="M40 98c30 44 130 44 160 0" fill="none" stroke="#8CC2FF" strokeWidth="9" strokeLinecap="round" />
-            </svg>
-          )}
-          {/* light glinting across the mark */}
-          {cine && <i aria-hidden className="hc-sweep pointer-events-none absolute inset-0" />}
-        </div>
+        {cine && <i aria-hidden className="hc-flare pointer-events-none absolute inset-x-0 top-[44%] z-[2] h-[2px] opacity-0 md:top-[40%]" />}
 
-        <div className={`${cine ? "absolute inset-x-0 top-[50%] h-0 md:top-[52%]" : "relative mt-6"} z-[2] flex items-center justify-center`}>
-          <h1 className="hc-word m-0 flex whitespace-nowrap font-display text-[19vw] font-medium leading-[0.85] tracking-[-0.05em] text-ink md:text-[clamp(96px,15.5vw,260px)]" aria-label="Brightside Dental, Austin">
-            {LETTERS.map((l, i) => <span key={i} className="inline-block">{l}</span>)}
-          </h1>
+        {/* the lockup: sun over the name, smile under it */}
+        <div className={`${cine ? "absolute inset-x-0 top-[54%] h-0 md:top-[56%]" : "relative mt-[1.3em] pb-[0.6em]"} z-[2] flex items-center justify-center text-[19vw] md:text-[clamp(96px,15.5vw,260px)]`}>
+          <div className="hc-lockup relative">
+            <Mark />
+            <h1 className="hc-word relative m-0 flex whitespace-nowrap pb-[0.12em] font-display text-[1em] font-medium leading-[1] tracking-[-0.05em] text-ink" aria-label="Brightside Dental, Austin">
+              {LETTERS.map((l, i) => <span key={i} className="inline-block">{l}</span>)}
+            </h1>
+          </div>
         </div>
-
-        {cine && <canvas ref={front} aria-hidden className="hc-mark pointer-events-none absolute inset-0 z-[3] h-full w-full" />}
+        {cine && <i aria-hidden className="hc-sweep pointer-events-none absolute inset-0 z-[3]" />}
 
         {cine && <div aria-hidden className="hc-bars pointer-events-none absolute inset-0 z-[5]"><i className="absolute inset-x-0 top-0 h-[7.5svh] origin-top bg-[#02060F] max-md:h-[5svh]" /><i className="absolute inset-x-0 bottom-0 h-[7.5svh] origin-bottom bg-[#02060F] max-md:h-[5svh]" /></div>}
         {cine && (

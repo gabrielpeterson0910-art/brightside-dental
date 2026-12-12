@@ -73,69 +73,48 @@ export function Statement() {
 }
 
 /* ───────────────────────── Services tray: horizontal, pinned, technical drawings ───────────────────────── */
-const P = { fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, vectorEffect: "non-scaling-stroke" as const };
-const D = { ...P, strokeDasharray: "3 5", opacity: 0.55 };
-const TOOTH = "M60 52c10-10 26-12 40-4 14-8 30-6 40 4 12 12 10 36 4 56-5 18-6 40-12 56-4 10-14 10-16 0-3-16-6-34-16-34s-13 18-16 34c-2 10-12 10-16 0-6-16-7-38-12-56-6-20-8-44 4-56z";
+/* Shaded tooth illustrations: ivory enamel lit from the upper left, soft core shadow, a specular
+   highlight and a contact shadow, so they read as real teeth rather than outlines. */
+const MOLAR = "M64 106C54 96 48 78 52 62C55 48 64 40 76 40C84 40 88 46 94 47C100 46 104 38 116 38C130 38 144 46 148 60C152 76 146 96 136 106C134 122 136 142 132 160C130 172 120 174 118 162C116 146 112 132 100 128C88 132 84 146 82 162C80 174 70 172 68 160C64 142 66 122 64 106Z";
+const INCISOR = "M70 42C70 34 80 31 100 31C120 31 130 34 130 42C130 64 126 88 119 104C117 124 112 144 106 156C103 162 97 162 94 156C88 144 83 124 81 104C74 88 70 64 70 42Z";
+const CROWN = "M64 104C54 94 48 76 52 60C55 46 64 38 76 38C84 38 88 44 94 45C100 44 104 36 116 36C130 36 144 44 148 58C152 74 146 94 136 104C122 110 78 110 64 104Z";
 
-const ART: Record<string, React.ReactNode> = {
-  preventive: (
-    <>
-      <path d={TOOTH} pathLength={1} {...P} />
-      <path d="M72 70c8-6 20-6 28 0" pathLength={1} {...P} />
-      <path d="M150 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" pathLength={1} {...P} />
-      <path d="M40 52v120M36 52h8M36 172h8" pathLength={1} {...D} />
-      <path d="M60 186h80M60 182v8M140 182v8" pathLength={1} {...D} />
-    </>
-  ),
-  kids: (
-    <>
-      <path d="M70 80c8-8 20-9 30-3 10-6 22-5 30 3 9 9 7 26 3 40-3 13-4 28-8 39-3 7-10 7-12 0-2-11-4-23-13-23s-11 12-13 23c-2 7-9 7-12 0-4-11-5-26-8-39-4-14-6-31 3-40z" pathLength={1} {...P} />
-      <path d="M88 108c4 5 20 5 24 0" pathLength={1} {...P} />
-      <circle cx="90" cy="96" r="2" pathLength={1} {...P} /><circle cx="110" cy="96" r="2" pathLength={1} {...P} />
-      <path d="M150 30c12 0 20 9 20 20 0 13-12 22-20 26-8-4-20-13-20-26 0-11 8-20 20-20z" pathLength={1} {...P} />
-      <path d="M150 76c-2 14 6 22 0 38s-14 18-20 22" pathLength={1} {...D} />
-    </>
-  ),
-  cosmetic: (
-    <>
-      <path d={TOOTH} pathLength={1} {...P} transform="translate(-24 0)" />
-      {[0, 1, 2, 3, 4].map((i) => <rect key={i} x={140 + i * 2} y={50 + i * 24} width="34" height="18" rx="5" pathLength={1} {...P} opacity={1 - i * 0.15} />)}
-      <path d="M128 59h-10M128 155h-10" pathLength={1} {...D} />
-      <path d="M118 59v96" pathLength={1} {...D} />
-    </>
-  ),
-  invisalign: (
-    <>
-      <path d="M40 150c0-60 26-104 60-104s60 44 60 104" pathLength={1} {...P} />
-      <path d="M30 152c0-68 30-116 70-116s70 48 70 116" pathLength={1} {...P} strokeWidth={1} />
-      {[...Array(9)].map((_, i) => { const a = Math.PI * (0.06 + i * 0.11); return <path key={i} d={`M${100 - Math.cos(a) * 52} ${150 - Math.sin(a) * 92}l${-Math.cos(a) * 12} ${-Math.sin(a) * 12}`} pathLength={1} {...P} />; })}
-      <path d="M100 46v-24M94 22h12" pathLength={1} {...D} />
-      <path d="M20 176h160" pathLength={1} {...D} />
-    </>
-  ),
-  restorative: (
-    <>
-      <path d="M64 46c8-8 24-10 36-3 12-7 28-5 36 3 6 6 8 18 6 30H58c-2-12 0-24 6-30z" pathLength={1} {...P} />
-      <path d="M70 98h60c-2 10-4 20-6 24H76c-2-4-4-14-6-24z" pathLength={1} {...P} />
-      <path d="M84 122l4 54M116 122l-4 54" pathLength={1} {...P} />
-      <path d="M100 76v22" pathLength={1} {...D} />
-      <path d="M150 60h20M150 110h20M160 60v50" pathLength={1} {...D} />
-      <path d="M30 98h24" pathLength={1} {...D} />
-    </>
-  ),
-  emergency: (
-    <>
-      <circle cx="100" cy="100" r="62" pathLength={1} {...P} />
-      <circle cx="100" cy="100" r="70" pathLength={1} {...D} />
-      <path d="M100 100V58M100 100l30 18" pathLength={1} {...P} />
-      {[...Array(12)].map((_, i) => { const a = (i / 12) * Math.PI * 2; return <path key={i} d={`M${100 + Math.cos(a) * 54} ${100 + Math.sin(a) * 54}L${100 + Math.cos(a) * 60} ${100 + Math.sin(a) * 60}`} pathLength={1} {...P} />; })}
-      <path d="M30 180h140" pathLength={1} {...P} />
-      <path d="M70 180a30 30 0 0160 0" pathLength={1} {...P} />
-    </>
-  ),
+function Defs({ id }: { id: string }) {
+  return (
+    <defs>
+      <linearGradient id={`${id}-en`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFFFFF" /><stop offset=".45" stopColor="#F6F1E6" /><stop offset="1" stopColor="#D9CDB6" /></linearGradient>
+      <linearGradient id={`${id}-rt`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#EFE6D3" /><stop offset="1" stopColor="#D8C6A4" /></linearGradient>
+      <radialGradient id={`${id}-sp`} cx="35%" cy="30%" r="40%"><stop offset="0" stopColor="#fff" stopOpacity=".95" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+      <linearGradient id={`${id}-ti`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#8E9AAE" /><stop offset=".35" stopColor="#E6ECF5" /><stop offset=".6" stopColor="#B4BFD0" /><stop offset="1" stopColor="#6F7C93" /></linearGradient>
+      <radialGradient id={`${id}-gl`} cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#8CC8FF" stopOpacity=".35" /><stop offset="1" stopColor="#8CC8FF" stopOpacity="0" /></radialGradient>
+    </defs>
+  );
+}
+function Tooth({ id, d, crownTo = 106 }: { id: string; d: string; crownTo?: number }) {
+  return (
+    <g>
+      <clipPath id={`${id}-cl`}><path d={d} /></clipPath>
+      <path d={d} fill={`url(#${id}-en)`} />
+      <g clipPath={`url(#${id}-cl)`}>
+        <rect x="0" y={crownTo} width="200" height="100" fill={`url(#${id}-rt)`} />
+        <path d={`M40 ${crownTo}C80 ${crownTo + 8} 120 ${crownTo + 8} 160 ${crownTo}`} stroke="#CDBB98" strokeWidth="2" fill="none" opacity=".7" />
+        <ellipse cx="150" cy="110" rx="42" ry="90" fill="#B9A27A" opacity=".28" />
+        <ellipse cx="78" cy="66" rx="20" ry="26" fill={`url(#${id}-sp)`} />
+      </g>
+      <path d={d} fill="none" stroke="#FFFFFF" strokeOpacity=".55" strokeWidth="1.2" />
+    </g>
+  );
+}
+const Floor = ({ id, y = 186, w = 70 }: { id: string; y?: number; w?: number }) => <ellipse cx="100" cy={y} rx={w} ry="7" fill={`url(#${id}-gl)`} />;
+
+const ART: Record<string, (id: string) => React.ReactNode> = {
+  preventive: (id) => (<><Floor id={id} /><Tooth id={id} d={MOLAR} /><path d="M156 34l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FFF6DA" /><circle cx="168" cy="62" r="2.5" fill="#FFF6DA" /></>),
+  kids: (id) => (<><Floor id={id} y={176} w={52} /><g transform="translate(28 40) scale(.72)"><Tooth id={id} d="M64 106C54 96 48 78 52 62C55 48 64 40 76 40C84 40 88 46 94 47C100 46 104 38 116 38C130 38 144 46 148 60C152 76 146 96 136 106C136 120 136 132 130 142C126 150 118 150 116 140C114 132 110 126 100 124C90 126 86 132 84 140C82 150 74 150 70 142C64 132 64 120 64 106Z" /></g><path d="M150 40l2.6 6.4 6.4 2.6-6.4 2.6-2.6 6.4-2.6-6.4-6.4-2.6 6.4-2.6z" fill="#FFD27A" /><path d="M78 98c6 7 18 7 24 0" stroke="#8B7A5C" strokeWidth="3" strokeLinecap="round" fill="none" /><circle cx="80" cy="86" r="3" fill="#8B7A5C" /><circle cx="100" cy="86" r="3" fill="#8B7A5C" /></>),
+  cosmetic: (id) => (<><Floor id={id} /><g transform="translate(-14 0)"><Tooth id={id} d={INCISOR} crownTo={104} /></g>{["#F2EBDD", "#F6F1E7", "#FAF7F0", "#FFFFFF"].map((c, i) => <rect key={i} x="128" y={56 + i * 22} width="38" height="16" rx="8" fill={c} stroke="#fff" strokeOpacity=".5" />)}<path d="M120 64h4M120 152h4" stroke="#8CC8FF" strokeWidth="1.5" /><text x="147" y="49" textAnchor="middle" fontSize="9" fill="#8CC8FF" fontFamily="monospace">SHADE</text></>),
+  invisalign: (id) => (<><Floor id={id} y={170} w={84} /><path d="M22 92C40 74 70 70 100 70s60 4 78 22v26H22z" fill="#E8879A" opacity=".85" />{[30, 54, 78, 102, 126, 150].map((x, i) => { const h = i === 0 || i === 5 ? 54 : i === 1 || i === 4 ? 60 : 66; return <g key={x}><clipPath id={`${id}-c${i}`}><rect x={x - 1} y={96} width="22" height={h} rx="9" /></clipPath><rect x={x - 1} y={96} width="22" height={h} rx="9" fill={`url(#${id}-en)`} /><rect x={x + 2} y={100} width="6" height={h - 16} rx="3" fill="#fff" opacity=".7" clipPath={`url(#${id}-c${i})`} /></g>; })}<path d="M24 98C24 92 26 90 30 90H172C176 90 178 92 178 98V150C178 166 172 170 166 170H36C30 170 24 166 24 150Z" fill="#CFE6FF" fillOpacity=".16" stroke="#BFE0FF" strokeOpacity=".8" strokeWidth="1.5" /></>),
+  restorative: (id) => (<><Floor id={id} y={190} w={56} /><g transform="translate(0 -14)"><Tooth id={id} d={CROWN} crownTo={140} /></g><rect x="86" y="104" width="28" height="16" rx="3" fill={`url(#${id}-ti)`} /><path d="M84 122h32l-4 52c-1 8-23 8-24 0z" fill={`url(#${id}-ti)`} />{[130, 140, 150, 160].map((y) => <path key={y} d={`M${85 + (y - 122) * 0.07} ${y}L${115 - (y - 122) * 0.07} ${y + 5}`} stroke="#5E6A80" strokeWidth="2" strokeLinecap="round" />)}<path d="M100 96v4" stroke="#8CC8FF" strokeWidth="1.5" strokeDasharray="2 3" /></>),
+  emergency: (id) => (<><Floor id={id} /><Tooth id={id} d={MOLAR} /><path d="M104 40l-8 20 10 6-12 22 6 4-8 18" fill="none" stroke="#B14A3A" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" /><g stroke="#FFB4A3" strokeWidth="3" strokeLinecap="round"><path d="M38 52l-10-6M34 76h-12M164 52l10-6M168 76h12" /></g></>),
 };
-const LEGEND: Record<string, string> = { preventive: "FIG. 01 — Molar, buccal view", kids: "FIG. 02 — Primary tooth, happy", cosmetic: "FIG. 03 — Shade guide, A1 → B1", invisalign: "FIG. 04 — Upper arch + aligner", restorative: "FIG. 05 — Same-day crown, exploded", emergency: "FIG. 06 — 7:00 AM, same day" };
-
 function Plate({ s, i }: { s: (typeof SERVICES)[number]; i: number }) {
   const top = s.items.slice(0, 2);
   return (
@@ -143,9 +122,9 @@ function Plate({ s, i }: { s: (typeof SERVICES)[number]; i: number }) {
       <div className="flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.14em] text-white/45">
         <span>{String(i + 1).padStart(2, "0")} / 06</span><span>{s.items[0].time}</span>
       </div>
-      <div className="relative mx-auto mb-4 mt-6 w-full max-w-[240px] text-sky lg:mt-2 lg:max-w-[min(190px,20vh)]">
-        <svg viewBox="0 0 200 200" className="tr-art aspect-square w-full" aria-hidden>{ART[s.id]}</svg>
-        <span className="mt-2 block text-center font-mono text-[10.5px] uppercase tracking-[0.14em] text-white/35">{LEGEND[s.id]}</span>
+      <div className="relative mx-auto mb-4 mt-6 w-full max-w-[240px] text-sky lg:mt-2 lg:max-w-[min(230px,25vh)]">
+        <span aria-hidden className="tr-spot absolute inset-[-12%] rounded-full" />
+        <svg viewBox="0 0 200 200" className="tr-art relative aspect-square w-full" aria-hidden><Defs id={`t-${s.id}`} />{ART[s.id](`t-${s.id}`)}</svg>
       </div>
       <h3 id={`tr-${s.id}`} className="font-display text-[30px] font-medium tracking-[-0.02em] text-white">{s.name}</h3>
       <p className="mt-2 text-[15px] leading-relaxed text-white/60">{s.blurb}</p>
@@ -217,7 +196,7 @@ export function ServicesTray() {
   return (
     <section ref={root} className="tr relative bg-[#061230] text-white" aria-labelledby="tr-h">
       <div className="tr-stage relative flex min-h-screen flex-col justify-center overflow-hidden py-20 lg:h-screen lg:justify-start lg:pb-6 lg:pt-28">
-        <div aria-hidden className="tr-grid pointer-events-none absolute inset-0" />
+        <div aria-hidden className="tr-bg pointer-events-none absolute inset-0" />
         <div className="relative mx-auto flex w-full max-w-[1360px] flex-col justify-between gap-6 px-5 md:flex-row md:items-end md:px-8">
           <div>
             <p className="flex items-center gap-3 font-mono text-[12px] uppercase tracking-[0.16em] text-sky"><span className="h-px w-8 bg-sky" />Services &amp; prices</p>
