@@ -196,3 +196,4 @@ html[data-night] .mobile-cta .glass { background: rgba(5,15,36,.55); border-colo
 .tr-plate.on .tr-spot{opacity:1}
 .tr-plate:hover .tr-art{transform:translateY(-4px) rotate(-2deg);transition-duration:.6s}
 @media (prefers-reduced-motion: reduce){.tr-art{opacity:1;transform:none;filter:none;transition:none}.tr-spot{opacity:1}}
+.tr-photo{border-radius:50%;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 44%,transparent 70%);mask-image:radial-gradient(circle at 50% 50%,#000 44%,transparent 70%)}

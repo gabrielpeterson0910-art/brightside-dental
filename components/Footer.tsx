@@ -38,7 +38,7 @@ export default function Footer() {
           <p><a href={`tel:${CLINIC.tel}`} className="hover:text-white">{CLINIC.phone}</a> · <a href={`mailto:${CLINIC.email}`} className="hover:text-white">{CLINIC.email}</a></p>
         </div>
       </div>
-      <div aria-hidden className="font-display pointer-events-none select-none whitespace-nowrap text-center text-[22vw] font-semibold leading-[0.75] text-white/[0.05] -mb-[3vw]">Brightside</div>
+      <div aria-hidden className="overflow-hidden pb-[3vw] pt-[1vw]"><div className="font-display pointer-events-none select-none whitespace-nowrap text-center text-[19vw] font-semibold leading-none text-white/[0.05]">Brightside</div></div>
     </footer>
   );
 }

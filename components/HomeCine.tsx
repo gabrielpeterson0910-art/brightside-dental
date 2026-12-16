@@ -73,48 +73,8 @@ export function Statement() {
 }
 
 /* ───────────────────────── Services tray: horizontal, pinned, technical drawings ───────────────────────── */
-/* Shaded tooth illustrations: ivory enamel lit from the upper left, soft core shadow, a specular
-   highlight and a contact shadow, so they read as real teeth rather than outlines. */
-const MOLAR = "M64 106C54 96 48 78 52 62C55 48 64 40 76 40C84 40 88 46 94 47C100 46 104 38 116 38C130 38 144 46 148 60C152 76 146 96 136 106C134 122 136 142 132 160C130 172 120 174 118 162C116 146 112 132 100 128C88 132 84 146 82 162C80 174 70 172 68 160C64 142 66 122 64 106Z";
-const INCISOR = "M70 42C70 34 80 31 100 31C120 31 130 34 130 42C130 64 126 88 119 104C117 124 112 144 106 156C103 162 97 162 94 156C88 144 83 124 81 104C74 88 70 64 70 42Z";
-const CROWN = "M64 104C54 94 48 76 52 60C55 46 64 38 76 38C84 38 88 44 94 45C100 44 104 36 116 36C130 36 144 44 148 58C152 74 146 94 136 104C122 110 78 110 64 104Z";
-
-function Defs({ id }: { id: string }) {
-  return (
-    <defs>
-      <linearGradient id={`${id}-en`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFFFFF" /><stop offset=".45" stopColor="#F6F1E6" /><stop offset="1" stopColor="#D9CDB6" /></linearGradient>
-      <linearGradient id={`${id}-rt`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#EFE6D3" /><stop offset="1" stopColor="#D8C6A4" /></linearGradient>
-      <radialGradient id={`${id}-sp`} cx="35%" cy="30%" r="40%"><stop offset="0" stopColor="#fff" stopOpacity=".95" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
-      <linearGradient id={`${id}-ti`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#8E9AAE" /><stop offset=".35" stopColor="#E6ECF5" /><stop offset=".6" stopColor="#B4BFD0" /><stop offset="1" stopColor="#6F7C93" /></linearGradient>
-      <radialGradient id={`${id}-gl`} cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#8CC8FF" stopOpacity=".35" /><stop offset="1" stopColor="#8CC8FF" stopOpacity="0" /></radialGradient>
-    </defs>
-  );
-}
-function Tooth({ id, d, crownTo = 106 }: { id: string; d: string; crownTo?: number }) {
-  return (
-    <g>
-      <clipPath id={`${id}-cl`}><path d={d} /></clipPath>
-      <path d={d} fill={`url(#${id}-en)`} />
-      <g clipPath={`url(#${id}-cl)`}>
-        <rect x="0" y={crownTo} width="200" height="100" fill={`url(#${id}-rt)`} />
-        <path d={`M40 ${crownTo}C80 ${crownTo + 8} 120 ${crownTo + 8} 160 ${crownTo}`} stroke="#CDBB98" strokeWidth="2" fill="none" opacity=".7" />
-        <ellipse cx="150" cy="110" rx="42" ry="90" fill="#B9A27A" opacity=".28" />
-        <ellipse cx="78" cy="66" rx="20" ry="26" fill={`url(#${id}-sp)`} />
-      </g>
-      <path d={d} fill="none" stroke="#FFFFFF" strokeOpacity=".55" strokeWidth="1.2" />
-    </g>
-  );
-}
-const Floor = ({ id, y = 186, w = 70 }: { id: string; y?: number; w?: number }) => <ellipse cx="100" cy={y} rx={w} ry="7" fill={`url(#${id}-gl)`} />;
-
-const ART: Record<string, (id: string) => React.ReactNode> = {
-  preventive: (id) => (<><Floor id={id} /><Tooth id={id} d={MOLAR} /><path d="M156 34l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FFF6DA" /><circle cx="168" cy="62" r="2.5" fill="#FFF6DA" /></>),
-  kids: (id) => (<><Floor id={id} y={176} w={52} /><g transform="translate(28 40) scale(.72)"><Tooth id={id} d="M64 106C54 96 48 78 52 62C55 48 64 40 76 40C84 40 88 46 94 47C100 46 104 38 116 38C130 38 144 46 148 60C152 76 146 96 136 106C136 120 136 132 130 142C126 150 118 150 116 140C114 132 110 126 100 124C90 126 86 132 84 140C82 150 74 150 70 142C64 132 64 120 64 106Z" /></g><path d="M150 40l2.6 6.4 6.4 2.6-6.4 2.6-2.6 6.4-2.6-6.4-6.4-2.6 6.4-2.6z" fill="#FFD27A" /><path d="M78 98c6 7 18 7 24 0" stroke="#8B7A5C" strokeWidth="3" strokeLinecap="round" fill="none" /><circle cx="80" cy="86" r="3" fill="#8B7A5C" /><circle cx="100" cy="86" r="3" fill="#8B7A5C" /></>),
-  cosmetic: (id) => (<><Floor id={id} /><g transform="translate(-14 0)"><Tooth id={id} d={INCISOR} crownTo={104} /></g>{["#F2EBDD", "#F6F1E7", "#FAF7F0", "#FFFFFF"].map((c, i) => <rect key={i} x="128" y={56 + i * 22} width="38" height="16" rx="8" fill={c} stroke="#fff" strokeOpacity=".5" />)}<path d="M120 64h4M120 152h4" stroke="#8CC8FF" strokeWidth="1.5" /><text x="147" y="49" textAnchor="middle" fontSize="9" fill="#8CC8FF" fontFamily="monospace">SHADE</text></>),
-  invisalign: (id) => (<><Floor id={id} y={170} w={84} /><path d="M22 92C40 74 70 70 100 70s60 4 78 22v26H22z" fill="#E8879A" opacity=".85" />{[30, 54, 78, 102, 126, 150].map((x, i) => { const h = i === 0 || i === 5 ? 54 : i === 1 || i === 4 ? 60 : 66; return <g key={x}><clipPath id={`${id}-c${i}`}><rect x={x - 1} y={96} width="22" height={h} rx="9" /></clipPath><rect x={x - 1} y={96} width="22" height={h} rx="9" fill={`url(#${id}-en)`} /><rect x={x + 2} y={100} width="6" height={h - 16} rx="3" fill="#fff" opacity=".7" clipPath={`url(#${id}-c${i})`} /></g>; })}<path d="M24 98C24 92 26 90 30 90H172C176 90 178 92 178 98V150C178 166 172 170 166 170H36C30 170 24 166 24 150Z" fill="#CFE6FF" fillOpacity=".16" stroke="#BFE0FF" strokeOpacity=".8" strokeWidth="1.5" /></>),
-  restorative: (id) => (<><Floor id={id} y={190} w={56} /><g transform="translate(0 -14)"><Tooth id={id} d={CROWN} crownTo={140} /></g><rect x="86" y="104" width="28" height="16" rx="3" fill={`url(#${id}-ti)`} /><path d="M84 122h32l-4 52c-1 8-23 8-24 0z" fill={`url(#${id}-ti)`} />{[130, 140, 150, 160].map((y) => <path key={y} d={`M${85 + (y - 122) * 0.07} ${y}L${115 - (y - 122) * 0.07} ${y + 5}`} stroke="#5E6A80" strokeWidth="2" strokeLinecap="round" />)}<path d="M100 96v4" stroke="#8CC8FF" strokeWidth="1.5" strokeDasharray="2 3" /></>),
-  emergency: (id) => (<><Floor id={id} /><Tooth id={id} d={MOLAR} /><path d="M104 40l-8 20 10 6-12 22 6 4-8 18" fill="none" stroke="#B14A3A" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" /><g stroke="#FFB4A3" strokeWidth="3" strokeLinecap="round"><path d="M38 52l-10-6M34 76h-12M164 52l10-6M168 76h12" /></g></>),
-};
+/* Each card shows a studio shot of a porcelain dental object (Magnific, one 3x2 set cut per service),
+   feathered into the card with a radial mask so the navy backdrop melts into the plate. */
 function Plate({ s, i }: { s: (typeof SERVICES)[number]; i: number }) {
   const top = s.items.slice(0, 2);
   return (
@@ -124,7 +84,7 @@ function Plate({ s, i }: { s: (typeof SERVICES)[number]; i: number }) {
       </div>
       <div className="relative mx-auto mb-4 mt-6 w-full max-w-[240px] text-sky lg:mt-2 lg:max-w-[min(230px,25vh)]">
         <span aria-hidden className="tr-spot absolute inset-[-12%] rounded-full" />
-        <svg viewBox="0 0 200 200" className="tr-art relative aspect-square w-full" aria-hidden><Defs id={`t-${s.id}`} />{ART[s.id](`t-${s.id}`)}</svg>
+        <Image src={`/img/care-${s.id}.jpg`} alt="" width={640} height={640} sizes="(min-width: 1024px) 240px, 60vw" className="tr-art tr-photo relative aspect-square w-full object-cover" />
       </div>
       <h3 id={`tr-${s.id}`} className="font-display text-[30px] font-medium tracking-[-0.02em] text-white">{s.name}</h3>
       <p className="mt-2 text-[15px] leading-relaxed text-white/60">{s.blurb}</p>

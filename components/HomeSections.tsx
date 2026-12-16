@@ -98,16 +98,10 @@ function EstimateVisual({ active }: { active: boolean }) {
 
 function XrayVisual({ active }: { active: boolean }) {
   return (
-    <div className="relative overflow-hidden rounded-[24px] border border-line bg-[#0B1A33] p-5 shadow-card md:p-6">
-      <svg viewBox="0 0 360 180" className="w-full" aria-hidden>
-        <defs><radialGradient id="xr" cx="50%" cy="40%" r="70%"><stop offset="0" stopColor="#1B3563" /><stop offset="1" stopColor="#0B1A33" /></radialGradient></defs>
-        <rect width="360" height="180" rx="14" fill="url(#xr)" />
-        {Array.from({ length: 7 }).map((_, i) => {
-          const x = 30 + i * 46;
-          return <path key={i} d={`M${x} 40 q18 -14 36 0 l-4 54 q-6 30 -10 46 h-8 q-4 -16 -10 -46 Z`} fill="#CFE2FF" opacity={0.18 + (i % 2) * 0.06} stroke="#E8F1FF" strokeOpacity=".35" />;
-        })}
-      </svg>
-      <motion.div className="absolute left-[22%] top-[30%]" initial={{ scale: 0, opacity: 0 }} animate={active ? { scale: 1, opacity: 1 } : {}} transition={{ type: "spring", stiffness: 300, damping: 18, delay: 0.3 }}>
+    <div className="relative aspect-[2/1] overflow-hidden rounded-[24px] border border-line bg-[#0B1A33] shadow-card">
+      <Image src="/img/xray.jpg" alt="Panoramic dental X-ray shown on screen during a visit" fill sizes="(min-width: 1024px) 640px, 100vw" className="object-cover" />
+      <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(120% 100% at 50% 45%, transparent 55%, rgba(6,18,48,.75) 100%)" }} />
+      <motion.div className="absolute left-[calc(30%-10px)] top-[calc(33%-10px)]" initial={{ scale: 0, opacity: 0 }} animate={active ? { scale: 1, opacity: 1 } : {}} transition={{ type: "spring", stiffness: 300, damping: 18, delay: 0.3 }}>
         <span className="relative block h-5 w-5 rounded-full border-2 border-sun">
           <span className="absolute inset-0 rounded-full border-2 border-sun" style={{ animation: "ring 1.8s ease-out infinite" }} />
         </span>
