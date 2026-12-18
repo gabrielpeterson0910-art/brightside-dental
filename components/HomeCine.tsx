@@ -78,22 +78,22 @@ export function Statement() {
 function Plate({ s, i }: { s: (typeof SERVICES)[number]; i: number }) {
   const top = s.items.slice(0, 2);
   return (
-    <article className="tr-plate group relative flex w-[84vw] shrink-0 snap-center flex-col rounded-[28px] border border-white/10 bg-white/[0.03] p-6 sm:w-[420px] md:p-7" aria-labelledby={`tr-${s.id}`}>
+    <article className="tr-plate group relative flex w-[84vw] shrink-0 snap-center flex-col rounded-[28px] border border-white/10 bg-white/[0.03] p-6 sm:w-[420px] md:p-7 lg:min-h-0 lg:p-[clamp(18px,2.6vh,28px)]" aria-labelledby={`tr-${s.id}`}>
       <div className="flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.14em] text-white/45">
         <span>{String(i + 1).padStart(2, "0")} / 06</span><span>{s.items[0].time}</span>
       </div>
-      <div className="relative mx-auto mb-4 mt-6 w-full max-w-[240px] text-sky lg:mt-2 lg:max-w-[min(230px,25vh)]">
+      <div className="relative mx-auto mb-4 mt-6 w-full max-w-[240px] text-sky lg:my-[clamp(6px,1.4vh,16px)] lg:flex lg:min-h-0 lg:max-w-none lg:flex-1 lg:items-center lg:justify-center">
         <span aria-hidden className="tr-spot absolute inset-[-12%] rounded-full" />
-        <Image src={`/img/care-${s.id}.jpg`} alt="" width={640} height={640} sizes="(min-width: 1024px) 240px, 60vw" className="tr-art tr-photo relative aspect-square w-full object-cover" />
+        <Image src={`/img/care-${s.id}.jpg`} alt="" width={640} height={640} sizes="(min-width: 1024px) 240px, 60vw" className="tr-art tr-photo relative aspect-square w-full object-cover lg:h-full lg:max-h-[230px] lg:w-auto" />
       </div>
       <h3 id={`tr-${s.id}`} className="font-display text-[30px] font-medium tracking-[-0.02em] text-white">{s.name}</h3>
       <p className="mt-2 text-[15px] leading-relaxed text-white/60">{s.blurb}</p>
-      <ul className="mt-6 space-y-2 border-t border-white/10 pt-5 text-[14.5px]">
+      <ul className="mt-6 space-y-2 border-t border-white/10 pt-5 text-[14.5px] lg:mt-[clamp(12px,2vh,24px)] lg:pt-[clamp(10px,1.8vh,20px)]">
         {top.map((it) => (
           <li key={it.name} className="flex items-baseline justify-between gap-4"><span className="text-white/80">{it.name}</span><span className="font-mono text-[13px] text-sky">{it.price}</span></li>
         ))}
       </ul>
-      <Link href={`/services#${s.id}`} className="mt-auto inline-flex items-center gap-2 pt-6 text-[14px] font-semibold text-white">
+      <Link href={`/services#${s.id}`} className="mt-auto inline-flex items-center gap-2 pt-6 text-[14px] font-semibold text-white lg:pt-[clamp(12px,2vh,24px)]">
         <span className="link-underline">See all {s.name.toLowerCase()}</span>
         <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
       </Link>
@@ -116,7 +116,7 @@ export function ServicesTray() {
     if (reduced()) { plates.forEach(light); return; }
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia();
-    mm.add("(min-width: 1000px)", () => {
+    mm.add("(min-width: 1024px)", () => {
       setPinned(true);
       const dist = () => tr.scrollWidth - window.innerWidth + 64;
       const tween = gsap.to(tr, {
@@ -133,7 +133,7 @@ export function ServicesTray() {
       plates.slice(0, 2).forEach((p) => ScrollTrigger.create({ trigger: el, start: "top 55%", onEnter: () => light(p) }));
       return () => { setPinned(false); stRef.current = null; };
     });
-    mm.add("(max-width: 999px)", () => {
+    mm.add("(max-width: 1023px)", () => {
       const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && light(e.target as HTMLElement)), { root: null, threshold: 0.45 });
       plates.forEach((p) => io.observe(p));
       const onScroll = () => el.style.setProperty("--tp", String(tr.scrollLeft / Math.max(1, tr.scrollWidth - tr.clientWidth)));
@@ -155,12 +155,12 @@ export function ServicesTray() {
 
   return (
     <section ref={root} className="tr relative bg-[#061230] text-white" aria-labelledby="tr-h">
-      <div className="tr-stage relative flex min-h-screen flex-col justify-center overflow-hidden py-20 lg:h-screen lg:justify-start lg:pb-6 lg:pt-28">
+      <div className="tr-stage relative flex min-h-screen flex-col justify-center overflow-hidden py-20 lg:h-[100svh] lg:justify-start lg:pb-[clamp(16px,3vh,28px)] lg:pt-[clamp(84px,12vh,112px)]">
         <div aria-hidden className="tr-bg pointer-events-none absolute inset-0" />
         <div className="relative mx-auto flex w-full max-w-[1360px] flex-col justify-between gap-6 px-5 md:flex-row md:items-end md:px-8">
           <div>
             <p className="flex items-center gap-3 font-mono text-[12px] uppercase tracking-[0.16em] text-sky"><span className="h-px w-8 bg-sky" />Services &amp; prices</p>
-            <h2 id="tr-h" className="tr-h font-display mt-5 text-[40px] font-medium leading-[1.02] tracking-[-0.03em] md:text-[64px]">
+            <h2 id="tr-h" className="tr-h font-display mt-5 text-[40px] font-medium leading-[1.02] tracking-[-0.03em] md:text-[64px] lg:mt-[clamp(8px,2vh,20px)] lg:text-[clamp(38px,6.4vh,64px)]">
               <span className="ln block overflow-hidden pb-1"><span className="block">Six kinds of care.</span></span>
               <span className="ln block overflow-hidden pb-1"><span className="block text-sky">One price list, up front.</span></span>
             </h2>
@@ -170,7 +170,7 @@ export function ServicesTray() {
             <button type="button" onClick={() => step(1)} aria-label="Next service" className="grid h-12 w-12 place-items-center rounded-full border border-white/20 transition-colors hover:bg-white hover:text-navy"><ArrowRight className="h-5 w-5" aria-hidden /></button>
           </div>
         </div>
-        <div ref={track} className={`relative mt-10 flex gap-4 px-5 md:mt-10 md:gap-6 md:px-8 ${pinned ? "w-max" : "snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"}`} style={pinned ? { paddingLeft: "max(32px, calc((100vw - 1360px) / 2 + 32px))" } : undefined}>
+        <div ref={track} className={`relative mt-10 flex gap-4 px-5 md:mt-10 md:gap-6 md:px-8 ${pinned ? "w-max lg:mt-[clamp(16px,3.5vh,40px)] lg:min-h-0 lg:flex-1" : "snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"}`} style={pinned ? { paddingLeft: "max(32px, calc((100vw - 1360px) / 2 + 32px))" } : undefined}>
           {SERVICES.map((s, i) => <Plate key={s.id} s={s} i={i} />)}
           <Link href="/contact#book" className="group relative flex w-[84vw] shrink-0 snap-center flex-col justify-between overflow-hidden rounded-[28px] p-8 sm:w-[440px]" style={{ background: "linear-gradient(150deg,#1D4ED8 0%,#2F6BFF 55%,#7DBBFF 100%)" }}>
             <span aria-hidden className="absolute -right-16 -top-24 h-72 w-72 rounded-full transition-transform duration-700 group-hover:scale-110" style={{ background: "radial-gradient(circle,#FFE3A3 0%,rgba(255,198,92,.45) 30%,transparent 65%)" }} />
@@ -180,7 +180,7 @@ export function ServicesTray() {
           </Link>
           {pinned && <span className="w-8 shrink-0" />}
         </div>
-        <div className="relative mx-auto mt-8 w-full max-w-[1360px] px-5 md:px-8">
+        <div className="relative mx-auto mt-8 w-full max-w-[1360px] px-5 md:px-8 lg:mt-[clamp(14px,2.4vh,32px)]">
           <div className="h-px w-full bg-white/10"><div className="tr-bar h-px origin-left bg-sky" /></div>
         </div>
       </div>
@@ -222,6 +222,8 @@ export function FirstVisitCine() {
       });
       gsap.fromTo(".fv-veil", { opacity: 0.2 }, { opacity: 1, ease: "none", scrollTrigger: { trigger: el, start: "top 90%", end: "top top", scrub: true } });
       gsap.fromTo(".fv-shell", { clipPath: "inset(12% 8% 12% 8% round 32px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: { trigger: el, start: "top 85%", end: "top top", scrub: true } });
+      // Copy fades in only once the shell is wide enough, so the headline is never seen sliced by the inset.
+      gsap.fromTo(".fv-content", { opacity: 0, y: 28 }, { opacity: 1, y: 0, ease: "none", scrollTrigger: { trigger: el, start: "top 55%", end: "top 12%", scrub: true } });
     }, el);
     return () => ctx.revert();
   }, [mode]);
@@ -254,7 +256,7 @@ export function FirstVisitCine() {
             </div>
           ))}
           <div aria-hidden className="fv-veil absolute inset-0 z-10" style={{ background: "linear-gradient(90deg,rgba(4,11,28,.82) 0%,rgba(4,11,28,.55) 42%,rgba(4,11,28,.05) 75%),linear-gradient(0deg,rgba(4,11,28,.7) 0%,transparent 40%)" }} />
-          <div className="relative z-20 mx-auto flex h-full max-w-[1360px] flex-col justify-between px-5 pb-8 pt-24 text-white md:px-8 md:pb-12 md:pt-32">
+          <div className="fv-content relative z-20 mx-auto flex h-full max-w-[1360px] flex-col justify-between px-5 pb-8 pt-24 text-white md:px-8 md:pb-12 md:pt-32">
             <div>
               <p className="flex items-center gap-3 font-mono text-[12px] uppercase tracking-[0.16em] text-sky"><span className="h-px w-8 bg-sky" />Your first visit</p>
               <h2 id="fv-h" className="font-display mt-4 text-[34px] font-medium leading-[1.04] tracking-[-0.03em] md:text-[56px]">One hour,<br />minute by minute.</h2>
