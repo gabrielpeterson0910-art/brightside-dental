@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useScroll, useTransform, AnimatePresence, useMotionValueEvent, type MotionValue } from "motion/react";
 import { X } from "lucide-react";
-import { TEAM, type Person } from "@/lib/data";
+import { CLINIC, TEAM, type Person } from "@/lib/data";
 import { Reveal, ClipReveal, WordReveal, EASE, useReducedMotion } from "./motion";
 import SunShader from "./SunShader";
 
@@ -52,7 +52,7 @@ export function Story() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["-8%", "8%"]);
   const stats = [
-    { v: "2011", l: "the year we opened on South Lamar" },
+    { v: "2011", l: "the year we opened in South Austin" },
     { v: "9 chairs", l: "including a kids’ suite" },
     { v: "3 dentists", l: "general, pediatric and cosmetic" },
     { v: "One hour", l: "for your first visit" },
@@ -63,7 +63,7 @@ export function Story() {
         <div ref={ref} className="lg:col-span-6">
           <ClipReveal className="relative aspect-[4/3] overflow-hidden rounded-[32px] bg-sky-soft">
             <motion.div style={{ y }} className="absolute inset-[-8%]">
-              <Image src="/img/space-exterior.jpg" alt="The Brightside Dental building on South Lamar, white brick with a live oak tree out front" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
+              <Image src="/img/space-exterior.jpg" alt="The Brightside Dental building in South Austin, white brick with a live oak tree out front" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
             </motion.div>
           </ClipReveal>
         </div>
@@ -71,7 +71,7 @@ export function Story() {
           <Reveal><span className="eyebrow">Our story</span></Reveal>
           <WordReveal parts={["Two chairs, one rule:", { accent: "treat everyone like a neighbor." }]} className="font-display mt-5 text-[36px] font-medium leading-[1.06] tracking-[-0.03em] md:text-[48px]" />
           <Reveal delay={0.1}>
-            <p className="mt-6 text-[17px] leading-relaxed text-ink-2">Dr. Maya Okafor opened Brightside in 2011 with two chairs on South Lamar and a simple idea: people avoid the dentist because it hurts, it’s expensive in ways nobody explains, and it makes them feel judged. Fix those three things and people come back.</p>
+            <p className="mt-6 text-[17px] leading-relaxed text-ink-2">Dr. Maya Okafor opened Brightside in 2011 with two chairs in South Austin and a simple idea: people avoid the dentist because it hurts, it’s expensive in ways nobody explains, and it makes them feel judged. Fix those three things and people come back.</p>
             <p className="mt-4 text-[17px] leading-relaxed text-ink-2">Today we have nine chairs, a pediatric suite, and the same rule.</p>
           </Reveal>
           <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-line pt-8">
@@ -253,8 +253,8 @@ export function Space() {
               <div aria-hidden className="absolute -bottom-24 -right-16 h-72 w-72 rounded-full" style={{ background: "radial-gradient(circle,#FFC65C88,transparent 65%)" }} />
               <p className="relative text-[14px] font-semibold text-sky">Come say hi</p>
               <div className="relative">
-                <p className="font-display text-[30px] font-medium leading-tight tracking-[-0.02em]">2104 S Lamar Blvd<br />Austin, TX 78704</p>
-                <a href="/contact#map" className="link-underline mt-4 inline-block text-[15px] font-semibold text-white">Get directions →</a>
+                <p className="font-display text-[30px] font-medium leading-tight tracking-[-0.02em]">{CLINIC.addressShort}<br />Austin, TX</p>
+                <a href="/contact#map" className="link-underline mt-4 inline-block text-[15px] font-semibold text-white">See the area →</a>
               </div>
             </div>
           </Reveal>

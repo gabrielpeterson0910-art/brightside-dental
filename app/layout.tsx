@@ -27,7 +27,7 @@ const jsonLd = {
   "@type": "Dentist",
   name: CLINIC.name,
   telephone: CLINIC.phone,
-  address: { "@type": "PostalAddress", streetAddress: "2104 S Lamar Blvd", addressLocality: "Austin", addressRegion: "TX", postalCode: "78704", addressCountry: "US" },
+  address: { "@type": "PostalAddress", streetAddress: "123 Example Street", addressLocality: "Austin", addressRegion: "TX", addressCountry: "US" },
   openingHours: ["Mo-Th 07:00-18:00", "Fr 07:00-14:00"],
   priceRange: "$$",
 };

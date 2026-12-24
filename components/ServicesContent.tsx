@@ -240,7 +240,7 @@ export function PricingWorks() {
               <p className="font-display text-[20px] font-medium">Estimate #2041</p>
               <span className="rounded-full bg-[#E7F7EC] px-3 py-1 text-[12px] font-semibold text-ok">Approved by insurer</span>
             </div>
-            <p className="mt-1 text-[13px] text-ink-2">Patient: Elena R. · Delta Dental PPO</p>
+            <p className="mt-1 text-[13px] text-ink-2">Patient: Elena R. · Sample PPO plan</p>
             <ul className="mt-6 divide-y divide-line text-[15px]">
               {[["Comprehensive exam", "$95", "−$95"], ["Same-day ceramic crown #14", "$1,180", "−$708"], ["Core buildup", "$245", "−$147"]].map(([a, b, c]) => (
                 <li key={a} className="grid grid-cols-[1fr_auto_auto] gap-4 py-3.5"><span className="text-ink">{a}</span><span className="tabular-nums text-ink-2">{b}</span><span className="w-16 text-right tabular-nums text-ok">{c}</span></li>

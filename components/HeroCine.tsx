@@ -323,13 +323,13 @@ export default function HeroCine() {
         {cine && (
           <p aria-hidden className="hc-slate pointer-events-none absolute inset-x-0 top-1/2 z-[6] m-0 -translate-y-1/2 text-center text-[12px] uppercase tracking-[0.32em] text-[#E6EEFF] opacity-0">
             Brightside Dental
-            <b className="mt-3 block font-serif text-[clamp(22px,2.4vw,32px)] font-normal normal-case italic tracking-normal text-white">South Lamar, Austin · since 2011</b>
+            <b className="mt-3 block font-serif text-[clamp(22px,2.4vw,32px)] font-normal normal-case italic tracking-normal text-white">South Austin · since 2011</b>
           </p>
         )}
 
         {/* first frame: who, where, and the two actions */}
         <div className={`hc-copy ${cine ? "absolute inset-x-0 bottom-0 z-[6] pb-[calc(7.5svh+18px)] max-md:pb-[calc(5svh+92px)]" : "relative mt-10"} grid grid-cols-1 items-end gap-4 px-[max(5vw,20px)] text-[14px] md:grid-cols-[1fr_auto_1fr] md:gap-6`}>
-          <p className="m-0 max-w-[32ch]">Family dentistry on South Lamar, Austin. Same-week appointments, prices before treatment, and a team that explains things.</p>
+          <p className="m-0 max-w-[32ch]">Family dentistry in South Austin. Same-week appointments, prices before treatment, and a team that explains things.</p>
           <div aria-hidden className="hc-hint hidden flex-col items-center gap-2 text-[12px] md:flex">Scroll<i className="block h-9 w-px" /></div>
           <div className="hidden flex-wrap justify-end gap-2.5 md:flex">
             <Button href="/services" variant="secondary" className="hc-ghost">See services &amp; prices</Button>

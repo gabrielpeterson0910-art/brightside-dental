@@ -194,7 +194,7 @@ const STEPS = [
   { t: "0:10", title: "X-rays & 3D scan", body: "Low-dose, quick, and you watch it build on screen as it happens. No goopy molds.", img: "/img/space-scanner.jpg", alt: "3D intraoral scanner", pos: "50% 45%" },
   { t: "0:25", title: "Gentle cleaning", body: "By a hygienist who checks in with you. Raise a hand and everything stops, instantly.", img: "/img/space-room.jpg", alt: "Treatment room with a window", pos: "50% 50%" },
   { t: "0:50", title: "Your plan, explained", body: "Findings on screen, exact prices on paper. No pressure, no upsell, take it home and think.", img: "/img/space-consult.jpg", alt: "Consultation room", pos: "50% 50%" },
-  { t: "1:00", title: "Done. Really.", body: "Book your next visit on the way out, or from your phone later. Tacos on South Lamar are optional.", img: "/img/space-exterior.jpg", alt: "Brightside building on South Lamar", pos: "50% 55%" },
+  { t: "1:00", title: "Done. Really.", body: "Book your next visit on the way out, or from your phone later. Tacos nearby are optional.", img: "/img/space-exterior.jpg", alt: "Brightside building in South Austin", pos: "50% 55%" },
 ];
 
 export function FirstVisitCine() {

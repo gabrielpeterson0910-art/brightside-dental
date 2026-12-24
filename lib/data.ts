@@ -3,10 +3,10 @@ export const CLINIC = {
   phone: "(512) 555-0142",
   tel: "+15125550142",
   email: "hello@brightside.example",
-  address: "2104 S Lamar Blvd, Austin, TX 78704",
-  addressShort: "2104 S Lamar Blvd",
-  city: "Austin, TX 78704",
-  mapQuery: "2104 S Lamar Blvd, Austin, TX 78704",
+  address: "123 Example Street, Austin, TX",
+  addressShort: "123 Example Street",
+  city: "Austin, TX (sample address)",
+  mapQuery: "South Austin, Austin, TX",
 };
 
 // 0 = Sunday
@@ -20,7 +20,7 @@ export const HOURS: { day: string; short: string; open: string | null; close: st
   { day: "Saturday", short: "Sat", open: null, close: null, label: "By appointment" },
 ];
 
-export const INSURERS = ["Delta Dental", "Cigna", "Aetna", "MetLife", "Guardian", "United Concordia", "Humana", "Ameritas", "Principal"];
+export const INSURERS = ["Insurer one", "Insurer two", "Insurer three", "Insurer four", "Insurer five", "Insurer six", "Insurer seven", "Insurer eight", "Insurer nine"];
 
 export type Person = { slug: string; name: string; role: string; creds?: string; img: string; fact: string; bio: string };
 
@@ -105,16 +105,16 @@ export const SERVICES: ServiceCat[] = [
 ];
 
 export const FAQ_SERVICES = [
-  { q: "Do you take my insurance?", a: "We’re in-network with most PPO plans, including Delta Dental, Cigna, Aetna, MetLife, Guardian, and United Concordia. Send us your plan details and Chris will confirm your coverage before your visit." },
+  { q: "Do you take my insurance?", a: "We’re in-network with most PPO plans, and the full list goes here. Send us your plan details and Chris will confirm your coverage before your visit." },
   { q: "What if I don’t have insurance?", a: "Join Brightside Membership for $29 a month. It covers two cleanings, exams, and X-rays per year, plus 15% off every other treatment. No deductibles, no waiting periods." },
   { q: "Do you see kids?", a: "Yes, from their very first tooth. Dr. Reyes is a board-certified pediatric dentist, and our kids’ room comes with a ceiling full of clouds and a treasure chest." },
   { q: "I’m nervous about the dentist. Can you help?", a: "That’s most of our patients, honestly. We offer numbing gel before every injection, noise-cancelling headphones, nitrous on request, and a hand signal that stops everything, instantly." },
-  { q: "Do you offer financing?", a: "Yes. Treatments over $500 can be split into 6 or 12 interest-free monthly payments through CareCredit or Sunbit, with a decision in about a minute." },
+  { q: "Do you offer financing?", a: "Yes. Treatments over $500 can be split into 6 or 12 interest-free monthly payments through our financing partner, with a decision in about a minute." },
   { q: "What counts as a dental emergency?", a: "Severe pain, swelling, a knocked-out or cracked tooth, or bleeding that won’t stop. Call us right away: we keep same-day slots open every morning." },
 ];
 
 export const FAQ_CONTACT = [
   { q: "What’s your cancellation policy?", a: "Life happens. Just give us 24 hours’ notice by text or phone so we can offer your time to someone else." },
   { q: "What should I bring to my first visit?", a: "A photo ID and your insurance card. Everything else, including your forms, is done online before you arrive." },
-  { q: "Where do I park?", a: "Free parking in our lot behind the building, entrance on Oltorf St. There’s also a bike rack by the front door." },
+  { q: "Where do I park?", a: "Free parking in our lot behind the building. There’s also a bike rack by the front door." },
 ];

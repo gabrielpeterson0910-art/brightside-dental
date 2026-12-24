@@ -74,7 +74,7 @@ function ComfortVisual({ active }: { active: boolean }) {
 }
 
 function EstimateVisual({ active }: { active: boolean }) {
-  const lines = [["Same-day ceramic crown", "$1,180"], ["Insurance (Delta Dental PPO)", "−$708"]];
+  const lines = [["Same-day ceramic crown", "$1,180"], ["Insurance (sample PPO plan)", "−$708"]];
   return (
     <div className="rounded-[24px] border border-line bg-white p-5 shadow-card md:p-6">
       <div className="flex items-center justify-between">

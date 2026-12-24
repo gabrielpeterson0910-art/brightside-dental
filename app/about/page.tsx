@@ -4,7 +4,7 @@ import FinalCTA from "@/components/FinalCTA";
 
 export const metadata: Metadata = {
   title: "Meet Our Dentists",
-  description: "Meet the dentists, hygienists, and one very good dog behind Brightside Dental, a family dental clinic on South Lamar in Austin since 2011.",
+  description: "Meet the dentists, hygienists, and one very good dog behind Brightside Dental, a family dental clinic in South Austin since 2011.",
 };
 
 export default function AboutPage() {

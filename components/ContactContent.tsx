@@ -53,7 +53,7 @@ export function InfoCard() {
             { icon: <Phone className="h-4 w-4" />, label: CLINIC.phone, sub: "Call or text", href: `tel:${CLINIC.tel}` },
             { icon: <Mail className="h-4 w-4" />, label: CLINIC.email, sub: "Sample address", href: `mailto:${CLINIC.email}` },
             { icon: <MapPin className="h-4 w-4" />, label: CLINIC.addressShort, sub: CLINIC.city, href: "#map" },
-            { icon: <Car className="h-4 w-4" />, label: "Free parking", sub: "Lot behind the building, enter on Oltorf", href: undefined },
+            { icon: <Car className="h-4 w-4" />, label: "Free parking", sub: "Lot behind the building", href: undefined },
           ].map((r) => {
             const inner = (
               <>
@@ -95,16 +95,16 @@ export function MapSection() {
           <rect x="880" y="60" width="150" height="90" rx="12" fill="#D7EBD9" /><rect x="180" y="330" width="110" height="60" rx="10" fill="#D7EBD9" />
           <circle cx="592" cy="262" r="46" fill="#2F6BFF" opacity=".15" /><circle cx="592" cy="262" r="12" fill="#1D4ED8" stroke="#fff" strokeWidth="4" />
         </svg>
-        <iframe title="Map showing Brightside Dental at 2104 S Lamar Blvd, Austin, Texas" loading="lazy" referrerPolicy="no-referrer-when-downgrade"
-          src={`https://maps.google.com/maps?q=${encodeURIComponent(CLINIC.mapQuery)}&z=15&output=embed`}
+        <iframe title="Map of South Austin, Texas, the area of this fictional clinic" loading="lazy" referrerPolicy="no-referrer-when-downgrade"
+          src={`https://maps.google.com/maps?q=${encodeURIComponent(CLINIC.mapQuery)}&z=13&output=embed`}
           className="absolute inset-0 h-full w-full [filter:saturate(.75)_contrast(1.02)]" />
         <div className="glass absolute bottom-4 left-4 right-4 rounded-[24px] p-5 sm:right-auto sm:w-[360px] md:bottom-8 md:left-8 md:p-6">
           <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand">Find us</p>
           <p className="font-display mt-2 text-[24px] font-medium leading-tight tracking-[-0.02em]">{CLINIC.addressShort}<br />{CLINIC.city}</p>
           <p className="mt-2 text-[14px] text-ink-2">12 minutes from Downtown · Free parking</p>
           <div className="mt-5 flex gap-2">
-            <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(CLINIC.mapQuery)}`} target="_blank" rel="noopener noreferrer"
-              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand text-[14.5px] font-semibold text-white"><Navigation className="h-4 w-4" aria-hidden /> Get directions</a>
+            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CLINIC.mapQuery)}`} target="_blank" rel="noopener noreferrer"
+              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand text-[14.5px] font-semibold text-white"><Navigation className="h-4 w-4" aria-hidden /> See the area</a>
             <button type="button" onClick={copy} className="flex h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-[14.5px] font-semibold text-ink hover:bg-sky-bg" aria-label="Copy address">
               {copied ? <Check className="h-4 w-4 text-ok" /> : <Copy className="h-4 w-4" />} Copy
             </button>

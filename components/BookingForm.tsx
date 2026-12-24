@@ -7,7 +7,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Check, Stethoscope, Siren, Sparkles, Smile, Baby, HelpCircle, Loader2, CalendarPlus, MapPin, AlertCircle, ArrowLeft, ArrowRight } from "lucide-react";
-import { CLINIC, TEAM } from "@/lib/data";
+import { CLINIC, INSURERS, TEAM } from "@/lib/data";
 import { EASE, useReducedMotion } from "./motion";
 import { scrollToEl } from "@/lib/scroll";
 import { availableTimes, to24, ymd } from "@/lib/schedule";
@@ -290,7 +290,7 @@ export default function BookingForm() {
                     <Field id="insurance" label="Insurance" error={errors.insurance?.message}>
                       <select id="insurance" className={inputCls(errors.insurance) + " appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23475A78%22 stroke-width=%222.5%22><path d=%22m6 9 6 6 6-6%22/></svg>')] bg-[right_16px_center] bg-no-repeat pr-10"} aria-invalid={!!errors.insurance} aria-describedby={errors.insurance ? "insurance-err" : undefined} {...register("insurance")}>
                         <option value="" disabled>Choose your provider</option>
-                        {["Delta Dental", "Cigna", "Aetna", "MetLife", "Guardian", "United Concordia", "Humana", "Other PPO"].map((x) => <option key={x}>{x}</option>)}
+                        {[...INSURERS, "Other PPO"].map((x) => <option key={x}>{x}</option>)}
                         <option value="none">I don’t have insurance</option>
                       </select>
                     </Field>
@@ -344,7 +344,7 @@ export default function BookingForm() {
           </dl>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <button type="button" onClick={downloadIcs} className="flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-[15px] font-semibold text-white"><CalendarPlus className="h-4 w-4" /> Try the calendar file</button>
-            <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(CLINIC.mapQuery)}`} target="_blank" rel="noopener noreferrer" className="flex h-12 items-center justify-center gap-2 rounded-full border border-line px-6 text-[15px] font-semibold text-ink hover:bg-sky-bg"><MapPin className="h-4 w-4" /> Get directions</a>
+            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CLINIC.mapQuery)}`} target="_blank" rel="noopener noreferrer" className="flex h-12 items-center justify-center gap-2 rounded-full border border-line px-6 text-[15px] font-semibold text-ink hover:bg-sky-bg"><MapPin className="h-4 w-4" /> See the area</a>
           </div>
         </motion.div>
       )}
