@@ -5,33 +5,19 @@ import Image from "next/image";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { Clock, ShieldCheck, ArrowRight } from "lucide-react";
 import { Reveal, WordReveal, EASE, useReducedMotion } from "./motion";
+import { nextSlots } from "@/lib/schedule";
 
-function nextSlots() {
-  const out: { label: string; iso: string }[] = [];
-  const times = [["9:30 AM", "09:30"], ["2:15 PM", "14:15"], ["8:00 AM", "08:00"]];
-  const d = new Date();
-  let i = 0;
-  while (out.length < 3 && i < 14) {
-    d.setDate(d.getDate() + 1); i++;
-    const dow = d.getDay();
-    if (dow === 0 || dow === 6) continue;
-    const take = out.length === 0 ? [0, 1] : [2];
-    for (const t of take) {
-      if (out.length >= 3) break;
-      const day = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
-      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}T${times[t][1]}`;
-      out.push({ label: `${day} · ${times[t][0]}`, iso });
-    }
-  }
-  return out;
-}
+// The page is built once and read for months, so the first render carries no date at all.
+const PLACEHOLDER = [
+  { label: "Next open day · morning", iso: "" },
+  { label: "Next open day · afternoon", iso: "" },
+  { label: "The day after · morning", iso: "" },
+];
 
-/** First block after the sunrise: real openings you can tap, right where intent is highest. */
+/** First block after the sunrise: openings you can tap, right where intent is highest. */
 export default function NextOpenings() {
   const reduce = useReducedMotion();
-  const [slots, setSlots] = useState<{ label: string; iso: string }[]>([
-    { label: "Thu, Dec 11 · 9:30 AM", iso: "" }, { label: "Thu, Dec 11 · 2:15 PM", iso: "" }, { label: "Fri, Dec 12 · 8:00 AM", iso: "" },
-  ]);
+  const [slots, setSlots] = useState<{ label: string; iso: string }[]>(PLACEHOLDER);
   useEffect(() => setSlots(nextSlots()), []);
   const rx = useSpring(0, { stiffness: 150, damping: 18 }), ry = useSpring(0, { stiffness: 150, damping: 18 });
   const glareX = useMotionValue(50);
@@ -49,7 +35,7 @@ export default function NextOpenings() {
         <div>
           <Reveal><span className="eyebrow"><span className="pulse-dot" aria-hidden /> Now accepting new patients</span></Reveal>
           <WordReveal parts={["Same-week,", { accent: "for real." }]} className="font-display mt-5 text-[40px] font-medium leading-[1.03] tracking-[-0.035em] md:text-[56px]" />
-          <Reveal delay={0.1}><p className="mt-5 max-w-[30rem] text-[17px] leading-relaxed text-ink-2 md:text-[19px]">These are Dr. Okafor&rsquo;s next open chairs. Tap one and it&rsquo;s held for you while you book. We confirm by text within an hour.</p></Reveal>
+          <Reveal delay={0.1}><p className="mt-5 max-w-[30rem] text-[17px] leading-relaxed text-ink-2 md:text-[19px]">Dr. Okafor&rsquo;s next open chairs, always counted from today. Tap one and the booking form opens with that time already filled in.</p></Reveal>
         </div>
         <Reveal delay={0.1} className="[perspective:1200px]">
             <motion.div onPointerMove={onCard} onPointerLeave={offCard} style={{ rotateX: rx, rotateY: ry, transformStyle: "preserve-3d" }}
@@ -65,7 +51,7 @@ export default function NextOpenings() {
               <ul className="relative mt-6 space-y-2.5">
                 {slots.map((s, i) => (
                   <motion.li key={i} initial={{ opacity: 0, x: 12 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, ease: EASE, delay: 0.2 + i * 0.07 }}>
-                    <Link href={`/contact?slot=${encodeURIComponent(s.iso)}#book`}
+                    <Link href={s.iso ? `/contact?slot=${encodeURIComponent(s.iso)}#book` : "/contact#book"}
                       className="group flex items-center justify-between rounded-2xl border border-line bg-white/80 px-4 py-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-2 hover:shadow-card">
                       <span className="flex items-center gap-3 text-[15px] font-semibold text-ink">
                         <span className="grid h-8 w-8 place-items-center rounded-lg bg-sky-soft text-brand"><Clock className="h-4 w-4" aria-hidden /></span>

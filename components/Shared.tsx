@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import { Plus } from "lucide-react";
 import { WordReveal, Reveal, EASE, useReducedMotion } from "./motion";
 import LightGlyph from "./LightGlyph";
@@ -54,13 +54,12 @@ export function FAQ({ title, items, id }: { title: Part[]; items: { q: string; a
                     </span>
                   </button>
                 </h3>
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div id={`faq-${id}-${i}`} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.4, ease: EASE }} className="overflow-hidden">
-                      <p className="max-w-2xl pb-6 text-[16.5px] leading-relaxed text-ink-2">{it.a}</p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                {/* every answer stays in the page, so search engines and "find in page" can read it */}
+                <motion.div id={`faq-${id}-${i}`} initial={false} aria-hidden={!isOpen}
+                  animate={isOpen ? { height: "auto", opacity: 1, visibility: "visible" } : { height: 0, opacity: 0, transitionEnd: { visibility: "hidden" } }}
+                  transition={{ duration: 0.4, ease: EASE, visibility: { duration: 0 } }} className="overflow-hidden">
+                  <p className="max-w-2xl pb-6 text-[16.5px] leading-relaxed text-ink-2">{it.a}</p>
+                </motion.div>
               </Reveal>
             );
           })}

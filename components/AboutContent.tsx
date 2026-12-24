@@ -4,7 +4,7 @@ import Image from "next/image";
 import { motion, useScroll, useTransform, AnimatePresence, useMotionValueEvent, type MotionValue } from "motion/react";
 import { X } from "lucide-react";
 import { TEAM, type Person } from "@/lib/data";
-import { Reveal, ClipReveal, Counter, WordReveal, EASE, useReducedMotion } from "./motion";
+import { Reveal, ClipReveal, WordReveal, EASE, useReducedMotion } from "./motion";
 import SunShader from "./SunShader";
 
 const aboutSun = (w: number, h: number): [number, number, number] => [w / 2, h * 0.42 + 380, w >= 768 ? 537 : 420];
@@ -52,10 +52,10 @@ export function Story() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["-8%", "8%"]);
   const stats = [
-    { n: 15, s: " years", l: "caring for South Austin" },
-    { n: 11000, s: "+", l: "patients and counting" },
-    { n: 9, s: " chairs", l: "including a kids’ suite" },
-    { n: 4.9, s: "★", l: "average Google rating", d: 1 },
+    { v: "2011", l: "the year we opened on South Lamar" },
+    { v: "9 chairs", l: "including a kids’ suite" },
+    { v: "3 dentists", l: "general, pediatric and cosmetic" },
+    { v: "One hour", l: "for your first visit" },
   ];
   return (
     <section className="py-16 md:py-28">
@@ -72,13 +72,13 @@ export function Story() {
           <WordReveal parts={["Two chairs, one rule:", { accent: "treat everyone like a neighbor." }]} className="font-display mt-5 text-[36px] font-medium leading-[1.06] tracking-[-0.03em] md:text-[48px]" />
           <Reveal delay={0.1}>
             <p className="mt-6 text-[17px] leading-relaxed text-ink-2">Dr. Maya Okafor opened Brightside in 2011 with two chairs on South Lamar and a simple idea: people avoid the dentist because it hurts, it’s expensive in ways nobody explains, and it makes them feel judged. Fix those three things and people come back.</p>
-            <p className="mt-4 text-[17px] leading-relaxed text-ink-2">Fifteen years later we have nine chairs, a pediatric suite, and the same rule.</p>
+            <p className="mt-4 text-[17px] leading-relaxed text-ink-2">Today we have nine chairs, a pediatric suite, and the same rule.</p>
           </Reveal>
           <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-line pt-8">
             {stats.map((s, i) => (
               <Reveal key={s.l} delay={i * 0.06}>
                 <dt className="sr-only">{s.l}</dt>
-                <dd className="font-display text-[40px] font-medium leading-none tracking-[-0.03em] text-ink md:text-[48px]"><Counter to={s.n} decimals={s.d ?? 0} suffix={s.s} /></dd>
+                <dd className="font-display whitespace-nowrap text-[30px] font-medium leading-none tracking-[-0.03em] text-ink sm:text-[40px] md:text-[44px]">{s.v}</dd>
                 <dd className="mt-2 text-[14px] text-ink-2">{s.l}</dd>
               </Reveal>
             ))}

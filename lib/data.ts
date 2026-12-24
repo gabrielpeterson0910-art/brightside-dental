@@ -2,7 +2,7 @@ export const CLINIC = {
   name: "Brightside Dental",
   phone: "(512) 555-0142",
   tel: "+15125550142",
-  email: "hello@brightsidedental.com",
+  email: "hello@brightside.example",
   address: "2104 S Lamar Blvd, Austin, TX 78704",
   addressShort: "2104 S Lamar Blvd",
   city: "Austin, TX 78704",
@@ -28,22 +28,23 @@ export const TEAM: Person[] = [
   { slug: "maya", name: "Dr. Maya Okafor", creds: "DDS", role: "Founder & General Dentist", img: "/img/team-maya.jpg", fact: "Runs Lady Bird Lake every morning", bio: "Maya opened Brightside in 2011 after a decade in hospital dentistry. She trained at UT Health San Antonio and still sees patients four days a week." },
   { slug: "daniel", name: "Dr. Daniel Reyes", creds: "DMD", role: "Pediatric Dentist", img: "/img/team-daniel.jpg", fact: "Knows every Bluey episode by heart", bio: "Daniel completed his pediatric residency at Texas A&M and has a gift for turning nervous kids into proud patients." },
   { slug: "hannah", name: "Dr. Hannah Lee", creds: "DDS", role: "Cosmetic & Implant Dentist", img: "/img/team-hannah.jpg", fact: "Ceramicist on weekends", bio: "Hannah leads our Invisalign, veneer, and implant work, and designs every smile with a 3D preview first." },
-  { slug: "priya", name: "Priya Shah", creds: "RDH", role: "Lead Hygienist", img: "/img/team-priya.jpg", fact: "Has a 400-day Wordle streak", bio: "Priya has cleaned more than 20,000 smiles and is famous for the gentlest scaling in South Austin." },
+  { slug: "priya", name: "Priya Shah", creds: "RDH", role: "Lead Hygienist", img: "/img/team-priya.jpg", fact: "Has a 400-day Wordle streak", bio: "Priya leads the hygiene team. She tells you what she is about to do before she does it, every time." },
   { slug: "tom", name: "Tom Becker", creds: "RDH", role: "Hygienist", img: "/img/team-tom.jpg", fact: "Plays bass in a Sixth Street cover band", bio: "Tom makes cleanings fly by, usually with a recommendation for a new album." },
   { slug: "sofia", name: "Sofia Alvarez", role: "Dental Assistant", img: "/img/team-sofia.jpg", fact: "Makes the best breakfast tacos on staff", bio: "Sofia keeps every chair running and every patient comfortable. Fluent in English and Spanish." },
   { slug: "chris", name: "Chris Walker", role: "Patient Coordinator", img: "/img/team-chris.jpg", fact: "Can decode any insurance plan in 5 minutes", bio: "Chris builds your estimate, talks to your insurer, and makes sure there are no surprises." },
   { slug: "biscuit", name: "Biscuit", role: "Chief Morale Officer", img: "/img/team-biscuit.jpg", fact: "Accepts belly rubs as payment", bio: "Biscuit greets patients on Tuesdays and Thursdays. Certified therapy dog, very good boy." },
 ];
 
+// Sample spaces: each card says which kind of real review belongs there.
 export const TESTIMONIALS = [
-  { quote: "I hadn’t been to a dentist in six years because of anxiety. Dr. Okafor talked me through every step. I actually look forward to cleanings now.", name: "Jordan M.", hood: "Travis Heights" },
-  { quote: "They told me the exact price of my crown before touching anything. Insurance covered what they said it would, to the dollar.", name: "Elena R.", hood: "Zilker" },
-  { quote: "Our 4-year-old asks when she can go back. That says everything.", name: "The Nguyen family", hood: "Bouldin Creek" },
-  { quote: "Cracked a molar on a Saturday, seen by 9 AM Monday. Fast, calm, and no upsell.", name: "Marcus T.", hood: "South Lamar" },
-  { quote: "Booked online at 11 PM, got a text confirmation before breakfast. Easiest appointment of my life.", name: "Aisha K.", hood: "East Austin" },
-  { quote: "The headphones and the sky ceiling sound gimmicky until you’re in the chair. Then they’re genius.", name: "Ben S.", hood: "Barton Hills" },
-  { quote: "Dr. Lee showed me a 3D preview of my Invisalign result before I paid a cent.", name: "Rachel P.", hood: "Mueller" },
-  { quote: "Moved from Seattle, needed a dentist for the whole family. Found it on the first try.", name: "Kevin & Laura D.", hood: "Circle C" },
+  { quote: "A patient’s review goes here. Start with someone who had avoided the dentist for years.", name: "Patient name", hood: "Neighborhood" },
+  { quote: "A review about price. The best ones say the bill matched the estimate.", name: "Patient name", hood: "Neighborhood" },
+  { quote: "A review from a parent. One line about how the child felt is enough.", name: "Patient name", hood: "Neighborhood" },
+  { quote: "A review of an emergency visit. Let the patient say how fast they were seen.", name: "Patient name", hood: "Neighborhood" },
+  { quote: "A review about booking online. It shows that getting in is easy.", name: "Patient name", hood: "Neighborhood" },
+  { quote: "A review about comfort in the chair, in the patient’s own words.", name: "Patient name", hood: "Neighborhood" },
+  { quote: "A review of a longer treatment, from the first visit to the last.", name: "Patient name", hood: "Neighborhood" },
+  { quote: "A review from someone new in town. It speaks to people still choosing a dentist.", name: "Patient name", hood: "Neighborhood" },
 ];
 
 export type ServiceItem = { name: string; desc: string; time: string; price: string; covered?: boolean; includes: string[] };

@@ -4,20 +4,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useInView } from "motion/react";
 import { Headphones, Sparkles, Wind, Check, Star, ShieldCheck } from "lucide-react";
-import { Reveal, WordReveal, Counter, ClipReveal, EASE } from "./motion";
+import { Reveal, WordReveal, Figure, ClipReveal, EASE } from "./motion";
 import { Button } from "./Button";
 import { INSURERS, TEAM, TESTIMONIALS } from "@/lib/data";
 
 /* ───────── Trust bar ───────── */
 export function TrustBar() {
   const items = [
-    { node: <><Counter to={4.9} decimals={1} /> <Star className="mb-1 inline h-5 w-5 fill-sun text-sun" aria-hidden /></>, label: "Google rating" },
-    { node: <>Since <Counter to={2011} duration={1.4} group={false} /></>, label: "in South Austin" },
+    { node: <>Since 2011</>, label: "in South Austin" },
+    { node: <>One hour</>, label: "your first visit, start to finish" },
     { node: <>Same-week</>, label: "appointments" },
-    { node: <><Counter to={9} /> PPO plans</>, label: "in-network" },
+    { node: <>{INSURERS.length} PPO plans</>, label: "in-network" },
   ];
   return (
-    <section aria-label="Why patients trust us" className="relative -mt-6 pb-8 md:pb-14">
+    <section aria-label="The clinic at a glance" className="relative -mt-6 pb-8 md:pb-14">
       <div className="mx-auto max-w-[1280px] px-5 md:px-8">
         <ul className="grid grid-cols-2 gap-y-8 md:grid-cols-4">
           {items.map((it, i) => (
@@ -90,7 +90,7 @@ function EstimateVisual({ active }: { active: boolean }) {
       </ul>
       <motion.div className="mt-2 flex items-end justify-between rounded-2xl bg-sky-bg px-4 py-4" initial={{ opacity: 0 }} animate={active ? { opacity: 1 } : {}} transition={{ delay: 0.5, duration: 0.6 }}>
         <span className="text-[15px] font-semibold text-ink">You pay</span>
-        <span className="font-display text-[34px] font-medium leading-none text-brand">{active ? <Counter to={472} prefix="$" /> : "$0"}</span>
+        <span className="font-display text-[34px] font-medium leading-none text-brand"><Figure to={472} prefix="$" /></span>
       </motion.div>
     </div>
   );
@@ -142,9 +142,9 @@ export function NoSurprises() {
       <div className="mx-auto grid max-w-[1280px] gap-6 px-5 md:px-8 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-32">
-            <Reveal><span className="eyebrow">Why patients switch to us</span></Reveal>
+            <Reveal><span className="eyebrow">What we do differently</span></Reveal>
             <WordReveal parts={["Everything you dread about the dentist,", { accent: "fixed." }]} className="font-display mt-5 text-[40px] font-medium leading-[1.04] tracking-[-0.03em] md:text-[52px]" />
-            <Reveal delay={0.15}><p className="mt-5 max-w-sm text-[17px] leading-relaxed text-ink-2">Most of our new patients haven’t seen a dentist in years. Here’s why they stay.</p></Reveal>
+            <Reveal delay={0.15}><p className="mt-5 max-w-sm text-[17px] leading-relaxed text-ink-2">If it has been a few years, start here. These are the three worries we hear first, and what we do about each.</p></Reveal>
           </div>
         </div>
         <div className="divide-y divide-line lg:col-span-8">
@@ -192,7 +192,7 @@ export function TeamPreview() {
 function TCard({ t }: { t: (typeof TESTIMONIALS)[number] }) {
   return (
     <figure className="w-[340px] shrink-0 rounded-[24px] border border-white bg-white/80 p-6 shadow-soft backdrop-blur md:w-[400px]">
-      <div className="flex gap-0.5 text-sun" aria-hidden>{Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-4 w-4 fill-current" />)}</div>
+      <div className="flex gap-0.5 text-sun" aria-hidden>{Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-4 w-4" />)}</div>
       <blockquote className="mt-4 text-[16.5px] leading-relaxed text-ink">{t.quote}</blockquote>
       <figcaption className="mt-5 text-[14px]"><span className="font-semibold text-ink">{t.name}</span> <span className="text-ink-2">· {t.hood}</span></figcaption>
     </figure>
@@ -204,8 +204,8 @@ export function Testimonials() {
   return (
     <section className="overflow-hidden bg-sky-bg py-20 md:py-28">
       <div className="mx-auto max-w-[1280px] px-5 text-center md:px-8">
-        <Reveal><span className="eyebrow !bg-white">4.9 from 1,200+ reviews</span></Reveal>
-        <WordReveal parts={["Austin is", { accent: "smiling." }]} className="font-display mt-5 text-[40px] font-medium leading-[1.04] tracking-[-0.03em] md:text-[60px]" />
+        <Reveal><span className="eyebrow !bg-white">Reviews · Sample</span></Reveal>
+        <WordReveal parts={["Your patients, in their", { accent: "own words." }]} className="font-display mt-5 text-[40px] font-medium leading-[1.04] tracking-[-0.03em] md:text-[60px]" />
       </div>
       <div className="marquee-wrap marquee-mask mt-12 space-y-4">
         <div className="marquee flex w-max gap-4" style={{ ["--dur" as string]: "60s" }}>{[...a, ...a].map((t, i) => <TCard key={i} t={t} />)}</div>

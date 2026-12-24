@@ -1,5 +1,5 @@
 "use client";
-import { motion, useInView, useReducedMotion as useRM, animate } from "motion/react";
+import { motion, useReducedMotion as useRM } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
 
 export const EASE = [0.16, 1, 0.3, 1] as const;
@@ -80,16 +80,9 @@ export function WordReveal({ parts, className, delay = 0, stagger = 0.06, as = "
   );
 }
 
-export function Counter({ to, decimals = 0, suffix = "", prefix = "", duration = 1.2, group = true }: { to: number; decimals?: number; suffix?: string; prefix?: string; duration?: number; group?: boolean }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.6 });
-  const [val, setVal] = useState(0);
-  useEffect(() => {
-    if (!inView) return;
-    const c = animate(0, to, { duration, ease: EASE, onUpdate: setVal });
-    return () => c.stop();
-  }, [inView, to, duration]);
-  return <span ref={ref} className="tabular-nums">{prefix}{val.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals, useGrouping: group })}{suffix}</span>;
+/** A figure written at its final value: it reads right without JavaScript, in search results and before you scroll to it. */
+export function Figure({ to, prefix = "", suffix = "" }: { to: number; prefix?: string; suffix?: string }) {
+  return <span className="tabular-nums">{prefix}{to.toLocaleString("en-US")}{suffix}</span>;
 }
 
 /** Tracks cursor for .spot cards */

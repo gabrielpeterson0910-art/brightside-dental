@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, LayoutGroup } from "motion/react";
 import { Search, ArrowRight, Clock, ShieldCheck, X, Check, Stethoscope, Baby, Sparkles, Smile, Wrench, Siren } from "lucide-react";
 import { SERVICES, type ServiceItem } from "@/lib/data";
-import { Reveal, ClipReveal, EASE, WordReveal, Counter } from "./motion";
+import { Reveal, ClipReveal, EASE, WordReveal, Figure } from "./motion";
 import { Button } from "./Button";
 import { scrollToEl } from "@/lib/scroll";
 
@@ -248,7 +248,7 @@ export function PricingWorks() {
             </ul>
             <div className="mt-4 flex items-end justify-between rounded-2xl bg-sky-bg p-5">
               <div><p className="text-[13px] text-ink-2">Your total</p><p className="text-[13px] text-ink-2">or 6 × $95 interest-free</p></div>
-              <p className="font-display text-[44px] font-medium leading-none text-brand"><Counter to={570} prefix="$" /></p>
+              <p className="font-display text-[44px] font-medium leading-none text-brand"><Figure to={570} prefix="$" /></p>
             </div>
           </div>
         </Reveal>

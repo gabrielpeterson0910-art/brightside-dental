@@ -10,6 +10,7 @@ import { ChevronLeft, ChevronRight, Check, Stethoscope, Siren, Sparkles, Smile, 
 import { CLINIC, TEAM } from "@/lib/data";
 import { EASE, useReducedMotion } from "./motion";
 import { scrollToEl } from "@/lib/scroll";
+import { availableTimes, to24, ymd } from "@/lib/schedule";
 
 const REASONS = [
   { id: "cleaning", label: "Cleaning & exam", icon: Stethoscope },
@@ -20,7 +21,6 @@ const REASONS = [
   { id: "other", label: "Something else", icon: HelpCircle },
 ];
 const DENTISTS = [{ slug: "any", name: "First available" }, ...TEAM.slice(0, 3).map((p) => ({ slug: p.slug, name: p.name, img: p.img }))];
-const TIMES = ["7:30 AM", "8:00 AM", "9:30 AM", "10:45 AM", "1:00 PM", "2:15 PM", "3:30 PM", "4:45 PM"];
 
 const detailsSchema = z.object({
   firstName: z.string().trim().min(1, "Please enter your first name"),
@@ -30,7 +30,7 @@ const detailsSchema = z.object({
   dob: z.string().min(1, "Please enter a date of birth"),
   insurance: z.string().min(1, "Please choose an option"),
   notes: z.string().max(500).optional(),
-  sms: z.boolean().refine((v) => v, "We need your OK to text your confirmation"),
+  sms: z.boolean(),
 });
 type Details = z.infer<typeof detailsSchema>;
 
@@ -39,16 +39,6 @@ function fmtPhone(v: string) {
   if (d.length < 4) return d;
   if (d.length < 7) return `(${d.slice(0, 3)}) ${d.slice(3)}`;
   return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
-}
-function ymd(d: Date) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
-function to24(t: string) { const [hm, ap] = t.split(" "); const parts = hm.split(":").map(Number); let h = parts[0]; const m = parts[1]; if (ap === "PM" && h !== 12) h += 12; if (ap === "AM" && h === 12) h = 0; return { h, m }; }
-function availableTimes(d: Date) {
-  // deterministic "booked" slots for realism
-  const dow = d.getDay();
-  if (dow === 0 || dow === 6) return [];
-  const seed = d.getDate() * 7 + d.getMonth();
-  const list = dow === 5 ? TIMES.slice(0, 5) : TIMES;
-  return list.filter((_, i) => (seed + i * 3) % 5 !== 0);
 }
 
 function Chip({ selected, onClick, children, className = "" }: { selected: boolean; onClick: () => void; children: React.ReactNode; className?: string }) {
@@ -105,7 +95,11 @@ export default function BookingForm() {
       const [d, t] = slot.split("T");
       const [h, m] = t.split(":").map(Number);
       const label = `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
-      setDay(d); setTime(label); setReason("cleaning"); setDentist("maya");
+      setReason("cleaning"); setDentist("maya");
+      const date = new Date(d + "T12:00");
+      // an old link can carry a day that has passed or is closed: then the form just opens on the calendar
+      if (d <= ymd(new Date()) || !availableTimes(date).includes(label)) return;
+      setDay(d); setTime(label);
       const diff = Math.floor((new Date(d + "T12:00").getTime() - Date.now()) / 86400000);
       setWeekOffset(Math.max(0, Math.floor(diff / 7)));
     }
@@ -134,13 +128,13 @@ export default function BookingForm() {
     if (step === 2 && (!day || !time)) return setStepErr("Choose a day and a time.");
     go(step + 1);
   };
-  useEffect(() => { if (live.current) live.current.textContent = done ? "Appointment requested." : `Step ${step + 1} of 4: ${titles[step]}`; // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (live.current) live.current.textContent = done ? "Demo finished. Nothing was sent." : `Step ${step + 1} of 4: ${titles[step]}`; // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, done]);
 
   const onSubmit = async (data: Details) => {
+    // Concept site: nothing leaves the browser. A live clinic would send the request here, then confirm.
     setSubmitting(true);
-    await new Promise((r) => setTimeout(r, 900));
-    console.info("[Brightside] booking request", { patient, forWho, reason, day, time, dentist, ...data });
+    await new Promise((r) => setTimeout(r, 500));
     setSubmitting(false); setDone(data);
     if (topRef.current) scrollToEl(topRef.current);
   };
@@ -153,8 +147,8 @@ export default function BookingForm() {
     const start = `${Y}${pad(M)}${pad(D)}T${pad(h)}${pad(m)}00`;
     const endH = h + 1;
     const end = `${Y}${pad(M)}${pad(D)}T${pad(endH)}${pad(m)}00`;
-    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Brightside Dental//EN", "BEGIN:VEVENT", `UID:${Date.now()}@brightsidedental.com`, `DTSTART;TZID=America/Chicago:${start}`, `DTEND;TZID=America/Chicago:${end}`,
-      `SUMMARY:Dental appointment · Brightside Dental`, `LOCATION:${CLINIC.address}`, `DESCRIPTION:Questions? Call ${CLINIC.phone}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Brightside Dental//EN", "BEGIN:VEVENT", `UID:${Date.now()}@brightside.example`, `DTSTART;TZID=America/Chicago:${start}`, `DTEND;TZID=America/Chicago:${end}`,
+      `SUMMARY:Sample: dental appointment · Brightside Dental`, `LOCATION:${CLINIC.address}`, `DESCRIPTION:Sample event from a concept site. No appointment was made.`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
     const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
     const a = document.createElement("a"); a.href = url; a.download = "brightside-appointment.ics"; a.click(); URL.revokeObjectURL(url);
   };
@@ -303,16 +297,16 @@ export default function BookingForm() {
                     <div className="sm:col-span-2"><Field id="notes" label="Anything we should know?" hint="(optional)"><textarea id="notes" rows={3} placeholder="E.g. I get nervous, I’d like nitrous, my child is 4…" className={inputCls() + " h-auto py-3"} {...register("notes")} /></Field></div>
                     <div className="sm:col-span-2">
                       <label className="flex cursor-pointer items-start gap-3 text-[14.5px] text-ink-2">
-                        <input type="checkbox" className="peer sr-only" {...register("sms")} aria-describedby={errors.sms ? "sms-err" : undefined} />
+                        <input type="checkbox" className="peer sr-only" {...register("sms")} />
                         <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border border-line bg-white text-transparent transition-colors peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-brand-2/30"><Check className="h-3.5 w-3.5" strokeWidth={3} /></span>
-                        <span>Text me my confirmation and appointment reminders. Msg & data rates may apply.</span>
+                        <span>Text me my confirmation and appointment reminders. <span className="text-ink-2/70">(optional)</span></span>
                       </label>
-                      {errors.sms && <p id="sms-err" className="mt-1.5 flex items-center gap-1.5 text-[13px] font-medium text-[#DC2626]"><AlertCircle className="h-3.5 w-3.5" aria-hidden />{errors.sms.message}</p>}
                     </div>
                     <div className="rounded-2xl bg-sky-bg p-4 text-[14px] text-ink sm:col-span-2">
                       <span className="font-semibold">{REASONS.find((r) => r.id === reason)?.label}</span> · {prettyDay} at {time} · {dentistName}
                       <button type="button" onClick={() => go(2)} className="ml-2 font-semibold text-brand underline-offset-2 hover:underline">Change</button>
                     </div>
+                    <p className="text-[14px] text-ink-2 sm:col-span-2">Demo form. Nothing you type here is sent or saved.</p>
                   </form>
                 )}
               </motion.div>
@@ -340,8 +334,8 @@ export default function BookingForm() {
             <motion.circle cx="40" cy="40" r="36" fill="none" stroke="#16A34A" strokeWidth="3" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.7, ease: EASE }} />
             <motion.path d="M25 41 l10 10 l20 -22" fill="none" stroke="#16A34A" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.45, delay: 0.55, type: "spring", stiffness: 120 }} />
           </svg>
-          <h2 className="font-display mt-6 text-[36px] font-medium tracking-[-0.03em] md:text-[44px]">You’re booked in, {done.firstName}!</h2>
-          <p className="mx-auto mt-3 max-w-md text-[16.5px] text-ink-2">We’ll text {done.phone} within one business hour to confirm. See you soon.</p>
+          <h2 className="font-display mt-6 text-[36px] font-medium tracking-[-0.03em] md:text-[44px]">That’s the whole booking, {done.firstName}.</h2>
+          <p className="mx-auto mt-3 max-w-md text-[16.5px] text-ink-2">Brightside is a concept clinic, so nothing was sent and no visit was booked. On a live site, the confirmation text would go out now.</p>
           <dl className="mx-auto mt-8 grid max-w-md gap-3 rounded-2xl bg-sky-bg p-5 text-left text-[15px]">
             <div className="flex justify-between gap-4"><dt className="text-ink-2">When</dt><dd className="text-right font-semibold">{prettyDay}, {time}</dd></div>
             <div className="flex justify-between gap-4"><dt className="text-ink-2">Visit</dt><dd className="text-right font-semibold">{REASONS.find((r) => r.id === reason)?.label}</dd></div>
@@ -349,7 +343,7 @@ export default function BookingForm() {
             <div className="flex justify-between gap-4"><dt className="text-ink-2">Where</dt><dd className="text-right font-semibold">{CLINIC.address}</dd></div>
           </dl>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <button type="button" onClick={downloadIcs} className="flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-[15px] font-semibold text-white"><CalendarPlus className="h-4 w-4" /> Add to calendar</button>
+            <button type="button" onClick={downloadIcs} className="flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-[15px] font-semibold text-white"><CalendarPlus className="h-4 w-4" /> Try the calendar file</button>
             <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(CLINIC.mapQuery)}`} target="_blank" rel="noopener noreferrer" className="flex h-12 items-center justify-center gap-2 rounded-full border border-line px-6 text-[15px] font-semibold text-ink hover:bg-sky-bg"><MapPin className="h-4 w-4" /> Get directions</a>
           </div>
         </motion.div>

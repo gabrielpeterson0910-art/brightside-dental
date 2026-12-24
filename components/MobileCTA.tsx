@@ -8,10 +8,12 @@ import { CLINIC } from "@/lib/data";
 
 export default function MobileCTA() {
   const pathname = usePathname();
-  const [show, setShow] = useState(false);
+  // On the home page the bar is there from the first screen: the opening is a film, and this is its only button.
+  const home = pathname === "/";
+  const [show, setShow] = useState(home);
   useEffect(() => {
     const check = () => {
-      const past = window.scrollY > window.innerHeight * 0.6;
+      const past = home || window.scrollY > window.innerHeight * 0.6;
       const footer = document.querySelector("footer");
       const book = document.getElementById("book");
       const vh = window.innerHeight;
@@ -24,10 +26,10 @@ export default function MobileCTA() {
     window.addEventListener("scroll", check, { passive: true });
     window.addEventListener("resize", check);
     return () => { window.removeEventListener("scroll", check); window.removeEventListener("resize", check); };
-  }, [pathname]);
+  }, [pathname, home]);
 
   return (
-    <AnimatePresence>
+    <AnimatePresence initial={false}>
       {show && (
         <motion.div className="mobile-cta fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-2 lg:hidden"
           initial={{ y: 100 }} animate={{ y: 0 }} exit={{ y: 100 }} transition={{ type: "spring", stiffness: 300, damping: 30 }}>
@@ -35,8 +37,8 @@ export default function MobileCTA() {
             <Link href="/contact#book" className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-brand text-[15px] font-semibold text-white active:scale-[.98]">
               <CalendarDays className="h-4 w-4" aria-hidden /> Book appointment
             </Link>
-            <a href={`tel:${CLINIC.tel}`} aria-label={`Call ${CLINIC.phone}`} className="grid h-12 w-12 place-items-center rounded-2xl border border-line bg-white text-ink active:scale-[.96]">
-              <Phone className="h-5 w-5" aria-hidden />
+            <a href={`tel:${CLINIC.tel}`} aria-label={`Call ${CLINIC.phone}`} className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-line bg-white px-4 text-[15px] font-semibold text-ink active:scale-[.96]">
+              <Phone className="h-4 w-4" aria-hidden /> Call
             </a>
           </div>
         </motion.div>

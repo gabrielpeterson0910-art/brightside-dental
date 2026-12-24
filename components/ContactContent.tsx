@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Phone, Mail, MapPin, Car, Copy, Check, Navigation, Clock } from "lucide-react";
 import { CLINIC, HOURS } from "@/lib/data";
+import { isClosed } from "@/lib/schedule";
 import { Reveal, EASE } from "./motion";
 
 function useOpenNow() {
@@ -12,7 +13,7 @@ function useOpenNow() {
     const now = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Chicago" }));
     const d = now.getDay(); const h = HOURS[d];
     let open = false;
-    if (h.open && h.close) {
+    if (h.open && h.close && !isClosed(now)) {
       const mins = now.getHours() * 60 + now.getMinutes();
       const [oh, om] = h.open.split(":").map(Number); const [ch, cm] = h.close.split(":").map(Number);
       open = mins >= oh * 60 + om && mins < ch * 60 + cm;
@@ -50,7 +51,7 @@ export function InfoCard() {
         <div className="space-y-1 rounded-[28px] border border-line bg-white p-3">
           {[
             { icon: <Phone className="h-4 w-4" />, label: CLINIC.phone, sub: "Call or text", href: `tel:${CLINIC.tel}` },
-            { icon: <Mail className="h-4 w-4" />, label: CLINIC.email, sub: "We reply same day", href: `mailto:${CLINIC.email}` },
+            { icon: <Mail className="h-4 w-4" />, label: CLINIC.email, sub: "Sample address", href: `mailto:${CLINIC.email}` },
             { icon: <MapPin className="h-4 w-4" />, label: CLINIC.addressShort, sub: CLINIC.city, href: "#map" },
             { icon: <Car className="h-4 w-4" />, label: "Free parking", sub: "Lot behind the building, enter on Oltorf", href: undefined },
           ].map((r) => {

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <>
-      <PageHero glyph="pin" eyebrow="Contact & booking" title={["Book your", { accent: "visit." }]} sub="Takes about 60 seconds. We’ll confirm by text within one business hour." />
+      <PageHero glyph="pin" eyebrow="Contact & booking" title={["Book your", { accent: "visit." }]} sub="Four short steps, about 60 seconds. This is a concept site, so the form sends nothing." />
       <section id="book" className="relative -mt-16 scroll-mt-24 pb-8 md:-mt-24">
         <div className="mx-auto grid max-w-[1280px] gap-6 px-4 md:px-8 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-8">
